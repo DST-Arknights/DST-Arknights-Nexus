@@ -70,15 +70,9 @@ Fuel is consumed only when it actually charges skills. Refuel it as needed, or r
 
 Keeps watch over your camp. Billed separately.
 
-Learn its recipe at a Shadow Manipulator. Once deployed, it keeps watch automatically, assists nearby players in combat, and supports players, followers, and friendly defenses under threat. Peaceful neutral creatures can pass by undisturbed.
+Unlocked at a Shadow Manipulator. Deploy it to assist nearby players in combat, locking onto more targets as it warms up and gradually slowing enemies.
 
-[b]Warming Up[/b]
-Starts with one target and locks onto more enemies as it keeps attacking, up to seven at once. Repeated hits gradually slow an enemy, reaching 50% after about eight seconds of continuous fire from one center. Each layer expires independently, letting movement speed recover in steps.
-
-[b]Share the Watch, Share the Bill[/b]
-Each volley costs LMD equal to its attack power, with a base cost of 10. One payment covers every target in that volley. Living players within twice its attack radius share the cost, and players with funds cover any shortfall. It pauses firing when their combined balance is insufficient and resumes automatically once enough funds are available.
-
-The ground ring is pale blue while on watch, red in combat, and yellow when funds are insufficient. Giants cannot directly demolish it, and you can dismantle it with a hammer.
+Attacks cost LMD shared by nearby players. It pauses when funds run short and resumes once more are available.
 
 [hr][/hr]
 
