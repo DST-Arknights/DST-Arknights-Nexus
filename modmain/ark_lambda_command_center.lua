@@ -25,4 +25,4 @@ AddRecipe2("ark_lambda_command_center", {
     atlas = icon_atlas,
     image = "ark_lambda_command_center.tex",
     force_hint = true,
-}, { "ARK_TECHNOLOGY" })
+}, { "ARK_TECHNOLOGY", "STRUCTURES", "MAGIC" })
