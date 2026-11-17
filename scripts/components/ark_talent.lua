@@ -200,14 +200,17 @@ function SingleTalent:OnLoad(saved)
 end
 
 function SingleTalent:Remove()
+  if self._removing then
+    return
+  end
+  self._removing = true
   if self:IsUnlocked() then
     self:Lock()  -- 触发 ark_talent_locked → HookFunctionWhileUnlocked 自动清除
   end
-  if self._cfgOnRemove and not self._removing then
+  if self._cfgOnRemove then
     self._cfgOnRemove(self, {})
   end
   self:_CleanupOwnedHooks()
-  self._removing = true
   self.manager:RemoveTalent(self.id)
 end
 
@@ -306,7 +309,13 @@ end
 
 -- 读档恢复路径（不触发 OnAdd / ark_talent_added）
 function ArkTalent:_RestoreTalent(id)
-  if self.talentsById[id] then return end
+  if self.talentsById[id] then
+    -- prefab 已预装的天赋也要恢复安装目录，供下一次 OnSave 使用。
+    if not table.contains(self.installedTalents, id) then
+      table.insert(self.installedTalents, id)
+    end
+    return
+  end
   local ok = pcall(GetArkTalentConfigById, id)
   if not ok then
     ArkLogger:Warn("Ark talent config not found, skip restore: " .. tostring(id))
@@ -332,12 +341,17 @@ end
 
 function ArkTalent:RemoveTalent(id)
   local talent = self.talentsById[id]
-  if talent and not talent._removing then
+  if not talent then return end
+  if not talent._removing then
     talent:Remove()
-    self.inst.replica.ark_talent:RemoveTalent(id)
-    self.talentsById[id] = nil
-    table.removearrayvalue(self.installedTalents, id)
+    -- Remove 内部会回调本方法完成卸载，外层调用避免重复清理。
+    if self.talentsById[id] ~= talent then
+      return
+    end
   end
+  self.inst.replica.ark_talent:RemoveTalent(id)
+  self.talentsById[id] = nil
+  table.removearrayvalue(self.installedTalents, id)
 end
 
 -- ── 便捷方法 ─────────────────────────────────────────────────────────────────
@@ -401,7 +415,12 @@ end
 
 function ArkTalent:OnPreRemoveFromEntity()
   self.inst:RemoveEventCallback("ark_elite_changed", self._onBuiltinEliteChanged)
+  -- Remove 会修改 talentsById，先复制快照避免遍历跳项。
+  local talents = {}
   for _, t in pairs(self.talentsById) do
+    table.insert(talents, t)
+  end
+  for _, t in ipairs(talents) do
     t:Remove()
   end
 end

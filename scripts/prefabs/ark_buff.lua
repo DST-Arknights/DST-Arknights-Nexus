@@ -55,8 +55,8 @@ local function ApplyAttack(target, total)
 end
 
 local function ApplyDefense(target, total)
-  if target.components.combat then
-    target.components.combat.externaldamagetakenmultipliers:SetModifier(PENDANT_SOURCE, 1 + total)
+  if target.components.health then
+    target.components.health.externalabsorbmodifiers:SetModifier(PENDANT_SOURCE, total)
   end
 end
 
@@ -74,7 +74,7 @@ end
 
 local function ApplyTemperature(target, total)
   if target.components.temperature then
-    target.components.temperature.inherentinsulation = total
+    target.components.temperature:SetInsulationModifier(SEASONS.WINTER, PENDANT_SOURCE, total)
   end
 end
 

@@ -51,7 +51,8 @@ local function DoArmorHealthExchange(inst)
     end
     local heal = math.min(max_exchange, armor.condition)
     health:DoDelta(heal, nil, "armor_construct_heal", true, inst)
-    armor:SetCondition(armor.condition - heal)
+    local healed = math.max(0, health.currenthealth - current_health)
+    armor:SetCondition(armor.condition - healed)
   else
     local missing = armor.maxcondition - armor.condition
     if missing <= 0 then
@@ -59,7 +60,8 @@ local function DoArmorHealthExchange(inst)
     end
     local drain = math.min(max_exchange, missing)
     health:DoDelta(-drain, nil, "armor_construct_repair", true, inst)
-    armor:Repair(drain)
+    local drained = math.max(0, current_health - health.currenthealth)
+    armor:Repair(drained)
   end
 end
 
