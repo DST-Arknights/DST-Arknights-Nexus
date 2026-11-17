@@ -540,6 +540,7 @@ function ArkSkill:OnLoseFocus()
 end
 
 function ArkSkill:Kill()
+  self.owner:StopUpdatingComponent(self)
   self:ClearHoverWidget()
   ArkSkill._base.Kill(self)
 end

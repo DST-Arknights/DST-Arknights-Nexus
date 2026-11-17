@@ -249,6 +249,11 @@ local ArkBuffIcons = Class(Widget, function(self, owner)
   self.owner:StartUpdatingComponent(self)
 end)
 
+function ArkBuffIcons:Kill()
+  self.owner:StopUpdatingComponent(self)
+  ArkBuffIcons._base.Kill(self)
+end
+
 function ArkBuffIcons:AddBuff(buffInst)
   -- 使用 state.group 字段分组，相同 group 的buff共用一个icon
   local state = buffInst.replica.ark_buff_icon.state
@@ -375,36 +380,30 @@ function ArkBuffIcons:_UpdateGroupDisplay(groupKey)
     return
   end
   
-  -- 过滤出还未过期的buff (remainingTime > 0 或无限时长)
-  local validInsts = {}
+  -- 一次扫描统计层数，并选择无限时长优先、剩余时间最短的实例。
+  local stacks = 0
+  local displayBuff, displayRemainingTime, displayIsInfinite
   for _, inst in ipairs(group.insts) do
     if inst.replica and inst.replica.ark_buff_icon then
       local state = inst.replica.ark_buff_icon.state
       local clientRemainingTime = self:_GetDisplayRemainingTime(inst)
-      -- 无限时长(totalTime为0或nil)或还有剩余时间的buff都有效
-      if (not state.totalTime or state.totalTime <= 0) or clientRemainingTime > 0 then
-        table.insert(validInsts, inst)
+      local isInfinite = not state.totalTime or state.totalTime <= 0
+      if isInfinite or clientRemainingTime > 0 then
+        stacks = stacks + 1
+        if displayBuff == nil
+          or (isInfinite and not displayIsInfinite)
+          or (isInfinite == displayIsInfinite and clientRemainingTime < displayRemainingTime) then
+          displayBuff = inst
+          displayRemainingTime = clientRemainingTime
+          displayIsInfinite = isInfinite
+        end
       end
     end
   end
   
-  if #validInsts > 0 then
-    -- 显示层数 = 还未过期的 buff 实例数量
-    group.icon:SetStacks(#validInsts)
-    -- 按剩余时间排序，找出最小的（无限时长的优先排在左边）
-    table.sort(validInsts, function(a, b)
-      local stateA = a.replica.ark_buff_icon.state
-      local stateB = b.replica.ark_buff_icon.state
-      local isInfA = not stateA.totalTime or stateA.totalTime <= 0
-      local isInfB = not stateB.totalTime or stateB.totalTime <= 0
-      -- 无限时长的优先排在左边
-      if isInfA and not isInfB then return true end
-      if not isInfA and isInfB then return false end
-      return self:_GetDisplayRemainingTime(a) < self:_GetDisplayRemainingTime(b)
-    end)
-    local displayBuff = validInsts[1]
+  if displayBuff then
+    group.icon:SetStacks(stacks)
     local displayState = displayBuff.replica.ark_buff_icon.state
-    local displayRemainingTime = self:_GetDisplayRemainingTime(displayBuff)
     -- group.icon:SetTexture(displayState.atlas, displayState.tex)
     group.icon:SetTotalTime(displayState.totalTime)
     group.icon:SetRemainingTime(displayRemainingTime)

@@ -1,6 +1,7 @@
 local CONSTANTS = require "ark_constants"
 local builtinProfile = require "ark_builtin_profile"
 local hooks = require "ark_entity_hooks"
+local utils = require "ark_utils"
 
 local CopySaveData = hooks.CopySaveData
 
@@ -109,22 +110,29 @@ end
 
 -- 天赋解锁时自动挂载，锁定时自动清除，读档恢复时也会正确挂载。
 function SingleTalent:HookFunctionWhileUnlocked(obj, funcName, fn)
-  self:_AddCallback("ark_talent_unlocked", function()
-    self:HookFunction(obj, funcName, fn)
-  end)
-  self:_AddCallback("ark_talent_locked", function()
-    self:UnhookFunction(obj, funcName, fn)
-  end)
-  if self:IsUnlocked() then
-    self:HookFunction(obj, funcName, fn)
+  local active = false
+  local function Attach()
+    if not active and self:IsUnlocked() then
+      self:HookFunction(obj, funcName, fn)
+      active = true
+    end
   end
+  local function Detach()
+    if active then
+      self:UnhookFunction(obj, funcName, fn)
+      active = false
+    end
+  end
+  self:_AddCallback("ark_talent_unlocked", Attach)
+  self:_AddCallback("ark_talent_locked", Detach)
+  Attach()
 end
 
 -- 仅在解锁期间（UNLOCKED）生效的事件监听。
 function SingleTalent:ListenForEventWhileUnlocked(event, fn, source)
   local activeToken = nil
   self:_AddCallback("ark_talent_unlocked", function()
-    if not activeToken then
+    if not activeToken and self:IsUnlocked() then
       activeToken = self:ListenForEvent(event, fn, source)
     end
   end)
@@ -187,6 +195,10 @@ function SingleTalent:OnLoad(saved)
   local stateData = saved.data
   if not stateData then return end
   if not table.contains(CONSTANTS.TALENT_STATUS, stateData.status) then return end
+  -- prefab 的初始解锁效果可能与存档不同，恢复前先完整卸载。
+  if self:IsUnlocked() then
+    self:Lock()
+  end
   self.data = MergeMaps(self.data, stateData)
   self.data.level = math.min(self.data.level or 1, self:GetMaxLevel())
   self.manager:SyncTalentStatus(self.id)
@@ -220,6 +232,8 @@ local ArkTalent = Class(function(self, inst)
   self.inst = inst
   self.talentsById         = {}
   self.installedTalents    = {}  -- 有序数组，记录安装顺序
+  -- 超出当前插槽容量的旧档先完整保留，释放插槽后再恢复。
+  self._pendingTalents = { installedTalents = {}, talents = {} }
   self.builtinTalentProfilesById = {}
   self._onBuiltinEliteChanged = function()
     self:_SyncBuiltinTalents()
@@ -314,21 +328,53 @@ function ArkTalent:_RestoreTalent(id)
     if not table.contains(self.installedTalents, id) then
       table.insert(self.installedTalents, id)
     end
-    return
+    return self.talentsById[id]
   end
   local ok = pcall(GetArkTalentConfigById, id)
   if not ok then
-    ArkLogger:Warn("Ark talent config not found, skip restore: " .. tostring(id))
+    ArkLogger:Warn("Ark talent config not found, defer restore: " .. tostring(id))
     return
   end
-  self:_InstallTalent(id)
+  if #self.installedTalents >= self.inst.replica.ark_talent.maxTalentCount then
+    return
+  end
+  return self:_InstallTalent(id)
+end
+
+function ArkTalent:_RestorePendingTalents()
+  if self._loadingTalents or self._cleaningTalents or self._restoringPendingTalents then
+    return
+  end
+  self._restoringPendingTalents = true
+  local pending = self._pendingTalents
+  local index = 1
+  while index <= #pending.installedTalents
+      and not self._cleaningTalents
+      and #self.installedTalents < self.inst.replica.ark_talent.maxTalentCount do
+    local id = pending.installedTalents[index]
+    local talent = self:_RestoreTalent(id)
+    if talent and not self._cleaningTalents then
+      local saved = pending.talents[id]
+      table.remove(pending.installedTalents, index)
+      pending.talents[id] = nil
+      talent:OnLoad(utils.cloneTable(saved))
+      self:_SyncBuiltinTalentState(id)
+    else
+      index = index + 1
+    end
+  end
+  self._restoringPendingTalents = nil
 end
 
 function ArkTalent:AddTalent(id)
   assert(id, "Talent id is required")
   assert(GetArkTalentConfigById(id), "Config not found for talent id: " .. tostring(id))
-  if self.talentsById[id] then
+  if self.talentsById[id] or self._pendingTalents.talents[id] then
     ArkLogger:Warn("Ark talent already exists for id: " .. tostring(id))
+    return
+  end
+  if #self.installedTalents >= self.inst.replica.ark_talent.maxTalentCount then
+    ArkLogger:Warn("Ark talent limit reached: " .. tostring(self.inst.replica.ark_talent.maxTalentCount))
     return
   end
   local talent = self:_InstallTalent(id)
@@ -340,8 +386,13 @@ function ArkTalent:AddTalent(id)
 end
 
 function ArkTalent:RemoveTalent(id)
+  self._pendingTalents.talents[id] = nil
+  table.removearrayvalue(self._pendingTalents.installedTalents, id)
   local talent = self.talentsById[id]
-  if not talent then return end
+  if not talent then
+    self:_RestorePendingTalents()
+    return
+  end
   if not talent._removing then
     talent:Remove()
     -- Remove 内部会回调本方法完成卸载，外层调用避免重复清理。
@@ -349,9 +400,12 @@ function ArkTalent:RemoveTalent(id)
       return
     end
   end
-  self.inst.replica.ark_talent:RemoveTalent(id)
+  if not self._removingEntity then
+    self.inst.replica.ark_talent:RemoveTalent(id)
+  end
   self.talentsById[id] = nil
   table.removearrayvalue(self.installedTalents, id)
+  self:_RestorePendingTalents()
 end
 
 -- ── 便捷方法 ─────────────────────────────────────────────────────────────────
@@ -363,7 +417,9 @@ end
 function ArkTalent:SyncTalentStatus(id)
   local t = self:GetTalent(id)
   if not t then return end
-  self.inst.replica.ark_talent:SyncTalentStatus(id, t.data)
+  if not self._removingEntity then
+    self.inst.replica.ark_talent:SyncTalentStatus(id, t.data)
+  end
 end
 
 -- ── 存档 ─────────────────────────────────────────────────────────────────────
@@ -389,31 +445,48 @@ function ArkTalent:OnSave()
       data.talents[id] = saved
     end
   end
+  for _, id in ipairs(self._pendingTalents.installedTalents) do
+    if not data.talents[id] then
+      table.insert(data.installedTalents, id)
+      data.talents[id] = utils.cloneTable(self._pendingTalents.talents[id])
+    end
+  end
   return data
 end
 
 function ArkTalent:OnLoad(data)
-  if not data then return end
-  self.installedTalents = {}
+  if not data or self._cleaningTalents then return end
+  self._loadingTalents = true
   if data.installedTalents then
     for _, id in ipairs(data.installedTalents) do
-      self:_RestoreTalent(id)
+      if self:_RestoreTalent(id) then
+        self._pendingTalents.talents[id] = nil
+        table.removearrayvalue(self._pendingTalents.installedTalents, id)
+      else
+        if not table.contains(self._pendingTalents.installedTalents, id) then
+          table.insert(self._pendingTalents.installedTalents, id)
+        end
+        self._pendingTalents.talents[id] = utils.cloneTable(data.talents and data.talents[id] or {})
+      end
     end
   end
   if data.talents then
     for id, talentData in pairs(data.talents) do
       local t = self.talentsById[id]
       if t then
-        t:OnLoad(talentData)
+        t:OnLoad(utils.cloneTable(talentData))
       end
     end
   end
   self:_SyncBuiltinTalents()
+  self._loadingTalents = nil
+  self:_RestorePendingTalents()
 end
 
 -- ── 生命周期 ─────────────────────────────────────────────────────────────────
 
-function ArkTalent:OnPreRemoveFromEntity()
+function ArkTalent:_CleanupTalents()
+  self._cleaningTalents = true
   self.inst:RemoveEventCallback("ark_elite_changed", self._onBuiltinEliteChanged)
   -- Remove 会修改 talentsById，先复制快照避免遍历跳项。
   local talents = {}
@@ -423,6 +496,16 @@ function ArkTalent:OnPreRemoveFromEntity()
   for _, t in ipairs(talents) do
     t:Remove()
   end
+end
+
+function ArkTalent:OnPreRemoveFromEntity()
+  self:_CleanupTalents()
+end
+
+function ArkTalent:OnRemoveEntity()
+  -- onremove 已解绑 NetState，销毁清理只撤销天赋效果。
+  self._removingEntity = true
+  self:_CleanupTalents()
 end
 
 return ArkTalent

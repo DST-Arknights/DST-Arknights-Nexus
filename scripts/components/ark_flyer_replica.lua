@@ -113,6 +113,7 @@ function ArkFlyerReplica:ApplyFlyingPhysics()
         return
     end
 
+    self._groundcollisionmask = self.inst.Physics:GetCollisionMask()
     RemovePhysicsColliders(self.inst)
     self.physics_flying = true
 end
@@ -123,8 +124,9 @@ function ArkFlyerReplica:RestoreGroundPhysics()
     end
 
     if not self.inst:HasTag("playerghost") and self.inst.Physics then
-        ChangeToCharacterPhysics(self.inst)
+        self.inst.Physics:SetCollisionMask(self._groundcollisionmask)
     end
+    self._groundcollisionmask = nil
     self.physics_flying = false
 end
 

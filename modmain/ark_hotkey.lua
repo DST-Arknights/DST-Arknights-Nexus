@@ -75,6 +75,9 @@ function HotKeyManager.Get(player)
 end
 
 function Manager:_Initialize()
+    self.player:ListenForEvent("onremove", function()
+        self:_UninstallHook()
+    end)
     self:_InstallHook()
     self:_LoadPersistentData()
 end

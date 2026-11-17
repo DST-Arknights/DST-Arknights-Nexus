@@ -379,7 +379,9 @@ end
 function UIImageAnim:_OnAnimFinished()
   if #self._queue > 0 then
     local next_item = table.remove(self._queue, 1)
+    local remaining_queue = self._queue
     self:PlayAnimation(next_item.name, next_item.loop)
+    self._queue = remaining_queue
   else
     self._anim_name = nil
     self._anim = nil

@@ -606,6 +606,7 @@ local function RenderRichMessage(self, message, colour)
                     if def.tint ~= nil then
                         img:SetTint(unpack(def.tint))
                     end
+                    img:SetFadeAlpha(colour[4])
 
                     x = x + def.width
                 end
@@ -785,11 +786,11 @@ local function InstallChatLine(self, chat_font)
 
         for _, node in ipairs(self._richchat_nodes) do
             if node.children ~= nil then
-                for _, child in ipairs(node.children) do
+                for child in pairs(node.children) do
                     if child.UpdateAlpha ~= nil then
                         child:UpdateAlpha(alpha)
-                    elseif child.SetTint ~= nil then
-                        child:SetTint(1, 1, 1, alpha)
+                    elseif child.SetFadeAlpha ~= nil then
+                        child:SetFadeAlpha(alpha)
                     end
                 end
             end

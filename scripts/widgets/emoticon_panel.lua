@@ -68,6 +68,7 @@ function EmoticonPanel:GetPanelWidth()
 end
 
 function EmoticonPanel:RefreshGroups()
+	self.isAnimating = false
 	self.groups = GetRegisteredChatEmoticons() or {}
 	if self.currentGroupIndex > #self.groups then
 		self.currentGroupIndex = math.max(1, #self.groups)

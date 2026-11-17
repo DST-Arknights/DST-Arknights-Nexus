@@ -63,13 +63,18 @@ local ArkExpBar = Class(Widget, function(self, owner)
     self:_InitUI()
     self:SetSize(self.config.size[1], self.config.size[2])
     self.owner:StartUpdatingComponent(self)
-    self.owner:DoTaskInTime(0, function()
+    self.inst:DoTaskInTime(0, function()
       local state = self.owner.replica.ark_elite and self.owner.replica.ark_elite.state
       if state then
         self:SetRealData(state.elite, state.level, state.currentExp, true)
       end
     end)
 end)
+
+function ArkExpBar:Kill()
+    self.owner:StopUpdatingComponent(self)
+    ArkExpBar._base.Kill(self)
+end
 
 -- 初始化所有 UI 组件
 function ArkExpBar:_InitUI()

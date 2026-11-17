@@ -64,7 +64,6 @@ local SympatheticPendant = Class(function(self, inst)
   self.scan_player_period = 1
   self.player_near_dist = 30
   self.player_far_dist = 35
-  self:StartNearTask()
 
   self.emotions = { {
     name = "sad",
@@ -151,7 +150,24 @@ local SympatheticPendant = Class(function(self, inst)
       end,
     },
   }
+  self.emotion_def = self.emotion_defs[#self.emotion_defs]
 end)
+
+local function FindEmotionDefinition(self, emotion, label)
+  local fallback
+  for _, def in ipairs(self.emotion_defs) do
+    if def.name == emotion then
+      if label ~= nil and def.label == label then
+        return def
+      end
+      if label == nil and def.enter_condition(self) then
+        return def
+      end
+      fallback = def
+    end
+  end
+  return fallback
+end
 
 function SympatheticPendant:RegisterCombatEvents()
   self.inst:ListenForEvent("onattackother", OnAttackOther)
@@ -166,17 +182,7 @@ end
 -- Emotion evaluation
 function SympatheticPendant:EvaluateEmotion()
   local now = os.time()
-  local current = self.emotion
-
-  -- Find current emotion's active definition to get its priority
-  -- Scan in priority order: first def whose name matches AND enter_condition is true = current priority
-  local current_priority = 0
-  for _, def in ipairs(self.emotion_defs) do
-    if def.name == current and def.enter_condition(self) then
-      current_priority = def.priority
-      break
-    end
-  end
+  local current_def = self.emotion_def
 
   -- Find best matching emotion (top-down priority scan)
   local best_def = nil
@@ -192,36 +198,25 @@ function SympatheticPendant:EvaluateEmotion()
     best_def = self.emotion_defs[#self.emotion_defs]
   end
 
-  -- Same emotion AND same priority: no change (prevents bouncing between label variants of same emotion)
-  if best_def.name == current and best_def.priority == current_priority then
+  if best_def == current_def then
     return
   end
 
   -- Higher priority: switch immediately
-  if best_def.priority > current_priority then
-    self:SetEmotion(best_def.name)
+  if current_def == nil or best_def.priority > current_def.priority then
+    self:SetEmotion(best_def.name, best_def)
     return
   end
 
   -- Lower priority: must pass both min_duration and exit_condition gates
-  local current_def = nil
-  for _, def in ipairs(self.emotion_defs) do
-    if def.name == current and def.priority == current_priority then
-      current_def = def
-      break
-    end
+  if now - self.emotion_start_time < current_def.min_duration then
+    return
+  end
+  if current_def.exit_condition and not current_def.exit_condition(self) then
+    return
   end
 
-  if current_def then
-    if now - self.emotion_start_time < current_def.min_duration then
-      return
-    end
-    if current_def.exit_condition and not current_def.exit_condition(self) then
-      return
-    end
-  end
-
-  self:SetEmotion(best_def.name)
+  self:SetEmotion(best_def.name, best_def)
 end
 
 function SympatheticPendant:RemoveAllOwnerBuffs()
@@ -259,7 +254,10 @@ function SympatheticPendant:GetEmotion()
   return self.emotion
 end
 
-function SympatheticPendant:SetEmotion(emotion)
+function SympatheticPendant:SetEmotion(emotion, definition)
+  self.emotion_def = definition or
+      (self.emotion_def ~= nil and self.emotion_def.name == emotion and self.emotion_def) or
+      FindEmotionDefinition(self, emotion)
   self.emotion = emotion
   self.emotion_start_time = os.time()
   self:UpdateLight(emotion)
@@ -334,14 +332,14 @@ function SympatheticPendant:OnResonanceChange(player, resonance, old)
 end
 
 function SympatheticPendant:IsResonanceMaxed(player)
-  local data = self:GetSharedData(player)
+  local data = self:GetSharedData(player, false)
   return data and data.resonance >= MAX_RESONANCE or false
 end
 
 function SympatheticPendant:EvaluateFriendBuff(player)
   local other = player.components.sympathetic_pendant
 
-  local data = self:GetSharedData(player)
+  local data = self.equipped and other and other.equipped and self:GetSharedData(player, false) or nil
 
   local mutual_max = self.equipped
                      and other and other.equipped
@@ -372,16 +370,19 @@ function SympatheticPendant:RemoveFriendBuff(player)
   self.inst:RemoveDebuff(other_buff_name)
 end
 
-function SympatheticPendant:GetSharedData(player)
+function SympatheticPendant:GetSharedData(player, create)
   local world_data = TheWorld.components.sympathetic_pendant_data
   if world_data == nil then return nil end
-  local data = world_data:GetPairData(self.inst.GUID, player.GUID, self.inst.userid, player.userid)
+  local other = player.components.sympathetic_pendant
+  local resonance = self.inst.userid ~= nil and player.userid ~= nil and other ~= nil and
+      math.max(self.resonance_by_userid[player.userid] or 0, other.resonance_by_userid[self.inst.userid] or 0) or 0
+  local data = world_data:GetPairData(self.inst.GUID, player.GUID, self.inst.userid, player.userid,
+      create ~= false or resonance > 0)
+  if data == nil then return nil end
   -- GUIDs change on reconnect/load. Retain each player's known relationships
   -- by userid as well, including the current world's pre-existing progress.
-  local other = player.components.sympathetic_pendant
   if self.inst.userid ~= nil and player.userid ~= nil and other ~= nil then
-    data.resonance = math.max(data.resonance, self.resonance_by_userid[player.userid] or 0,
-        other.resonance_by_userid[self.inst.userid] or 0)
+    data.resonance = math.max(data.resonance, resonance)
     self.resonance_by_userid[player.userid] = data.resonance
     other.resonance_by_userid[self.inst.userid] = data.resonance
   end
@@ -412,17 +413,23 @@ function SympatheticPendant:SetRescueFlashing(flashing)
 end
 
 function SympatheticPendant:ScanPlayers()
+  if not self.equipped then return end
   local inst = self.inst
   local x, y, z = inst.Transform:GetWorldPosition()
   local scanned_players = FindPlayersInRange(x, y, z, self.player_far_dist, true)
+  local scanned, online, close = {}, {}, {}
+  for _, player in ipairs(scanned_players) do scanned[player] = true end
+  for _, player in ipairs(AllPlayers) do online[player] = true end
+  for _, player in ipairs(self.close_players) do close[player] = true end
 
   -- 检查新进入 near 距离的玩家
   for _, player in ipairs(scanned_players) do
     if player ~= inst then
-      if table.contains(self.close_players, player) then
+      if close[player] then
         self:OnPlayerKeepNear(player)
       elseif inst:GetDistanceSqToPoint(player.Transform:GetWorldPosition()) <= self.player_near_dist * self.player_near_dist then
         table.insert(self.close_players, player)
+        close[player] = true
         self:OnPlayerNear(player)
       end
     end
@@ -431,11 +438,12 @@ function SympatheticPendant:ScanPlayers()
   -- 清理离开范围/离线的玩家；保留满共鸣的在线远方玩家
   for i = #self.close_players, 1, -1 do
     local player = self.close_players[i]
-    if not table.contains(scanned_players, player) then
-      if table.contains(AllPlayers, player) and self:IsResonanceMaxed(player) then
+    if not scanned[player] then
+      if online[player] and self:IsResonanceMaxed(player) then
         -- 在线且满共鸣：保留，无视距离
       else
         table.remove(self.close_players, i)
+        close[player] = nil
         self:OnPlayerFar(player)
       end
     end
@@ -443,8 +451,9 @@ function SympatheticPendant:ScanPlayers()
 
   -- 将满共鸣的远方玩家加入 close_players（无视距离）
   for _, player in ipairs(AllPlayers) do
-    if player ~= inst and not table.contains(self.close_players, player) and self:IsResonanceMaxed(player) then
+    if player ~= inst and not close[player] and self:IsResonanceMaxed(player) then
       table.insert(self.close_players, player)
+      close[player] = true
       self:OnPlayerNear(player)
     end
   end
@@ -458,9 +467,8 @@ function SympatheticPendant:StopNearTask()
 end
 
 function SympatheticPendant:StartNearTask()
-  if self.near_task ~= nil then
-    self.near_task:Cancel()
-    self.near_task = nil
+  if self.near_task ~= nil or not self.equipped then
+    return
   end
   self.near_task = self.inst:DoPeriodicTask(self.scan_player_period, function() self:ScanPlayers() end)
 end
@@ -518,6 +526,8 @@ end
 
 function SympatheticPendant:EquipPendant(item)
   self.equipped = item
+  self:StartNearTask()
+  self:ScanPlayers()
   self:RegisterCombatEvents()
   self:StartEvaluateEmotion()
   local emotion = self:GetEmotion()
@@ -528,6 +538,7 @@ function SympatheticPendant:EquipPendant(item)
 end
 
 function SympatheticPendant:UnequipPendant()
+  self:StopNearTask()
   self:SetRescueFlashing(false)
   self:StopEvaluateEmotion()
   self:UnregisterCombatEvents()
@@ -537,6 +548,7 @@ function SympatheticPendant:UnequipPendant()
     self:RemoveFriendBuff(player)
   end
   self:RemoveLight()
+  self.close_players = {}
   self.equipped = nil
 end
 
@@ -553,12 +565,13 @@ end
 function SympatheticPendant:OnSave()
   local data = {}
   data.emotion = self:GetEmotion()
+  data.emotion_label = self.emotion_def ~= nil and self.emotion_def.label or nil
   data.emotion_start_time = self.emotion_start_time
   data.last_combat_time = self.last_combat_time
   data.rescue_cooldown = self:GetRescueCooldown()
   -- Flush the latest tick of pair growth before serializing player records.
   for _, player in ipairs(AllPlayers) do
-    if player ~= self.inst then self:GetSharedData(player) end
+    if player ~= self.inst then self:GetSharedData(player, false) end
   end
   data.resonance_by_userid = self.resonance_by_userid
   return data
@@ -574,12 +587,23 @@ function SympatheticPendant:OnLoad(data)
     self.emotion_start_time = data.emotion_start_time or os.time()
     self.last_combat_time = data.last_combat_time or 0
     self.emotion = data.emotion
+    self.emotion_def = FindEmotionDefinition(self, data.emotion, data.emotion_label)
     -- 只有徽章仍装备在身上时才应用 buff：该组件挂在玩家身上且常驻保存，
     -- 若脱装后读档也调用 SetEmotion，会错误地把最后一次的情绪 buff 重新加上。
     -- 脱装时只恢复情绪状态，供下次装备时衔接。
     if self.equipped then
-      self:SetEmotion(data.emotion)
+      local start_time = self.emotion_start_time
+      self:SetEmotion(data.emotion, self.emotion_def)
+      self.emotion_start_time = start_time
     end
+    -- Inventory can equip after this component loads. Retain the saved age
+    -- after that synchronous setup, while later manual equips start afresh.
+    local emotion, definition, start_time = self.emotion, self.emotion_def, self.emotion_start_time
+    self.inst:DoTaskInTime(0, function()
+      if self.equipped and self.emotion == emotion and self.emotion_def == definition then
+        self.emotion_start_time = start_time
+      end
+    end)
   end
 end
 

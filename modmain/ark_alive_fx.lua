@@ -1,9 +1,6 @@
 local aliveFxSymbol = Symbol("alive_fx")
 
-local function OnSgStateChange(inst, data)
-  if not data or data.newstate ~= "death" then
-    return
-  end
+local function OnDeath(inst)
   local fxs = inst[aliveFxSymbol]
   if fxs then
     local symbols = {}
@@ -17,19 +14,11 @@ local function OnSgStateChange(inst, data)
 end
 
 
-AddPrefabPostInitAny(function(inst)
-  if not TheWorld.ismastersim then
-    return
-  end
-  inst[aliveFxSymbol] = {}
-  inst:ListenForEvent("sgstatechange", OnSgStateChange)
-end)
-
 function GLOBAL.AddAliveFx(inst, fx)
   if inst.components.health and inst.components.health:IsDead() then
     return nil
   end
-  local fxs = inst[aliveFxSymbol]
+  local fxs = GetAliveFx(inst)
   local symbol = Symbol("alive_fx")
   fxs[symbol] = fx
   fx.entity:SetParent(inst.entity)
@@ -43,12 +32,18 @@ function GLOBAL.GetAliveFx(inst)
   if not inst or not inst:IsValid() then
     return nil
   end
-  return inst[aliveFxSymbol]
+  local fxs = inst[aliveFxSymbol]
+  if fxs == nil then
+    fxs = {}
+    inst[aliveFxSymbol] = fxs
+    inst:ListenForEvent("death", OnDeath)
+  end
+  return fxs
 end
 
 function GLOBAL.RemoveAliveFx(inst, fxSymbol)
   local fxs = inst[aliveFxSymbol]
-  local fx = fxs[fxSymbol]
+  local fx = fxs ~= nil and fxs[fxSymbol] or nil
   if fx then
     fxs[fxSymbol] = nil
     if fx:IsValid() then

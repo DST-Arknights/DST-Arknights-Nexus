@@ -11,6 +11,13 @@ local function TransformTargetPos(inst, pos)
     and selector:TransformTargetPos(inst, pos) or pos
 end
 
+local function RefreshLocalReticule(inst)
+  local controller = ThePlayer and ThePlayer.components.playercontroller
+  if controller and controller.reticule and controller.reticule.inst == inst then
+    controller:RefreshReticule()
+  end
+end
+
 local function ReticuleTargetFn(inst)
   local player = ThePlayer
   local ground = TheWorld.Map
@@ -44,7 +51,7 @@ local function OnSelectorIdReady(inst)
     if selector ~= nil then
       selector:ApplyToEntity(inst)
     end
-    if ThePlayer and ThePlayer.components.playercontroller then
+    if ThePlayer and inst.entity:GetParent() == ThePlayer and ThePlayer.components.playercontroller then
       ThePlayer.components.playercontroller:StartAOETargetingUsing(inst)
     end
   end
@@ -102,18 +109,12 @@ local function fn()
   function inst.components.aoetargeting:StopTargeting()
     if self.inst.components.reticule ~= nil then
       self.inst:RemoveComponent("reticule")
-      if ThePlayer and ThePlayer.components.playercontroller then
-        ThePlayer.components.playercontroller:RefreshReticule()
-      end
+      RefreshLocalReticule(inst)
     end
   end
 
   inst:AddComponent("aoespell")
-  inst:ListenForEvent("onremove", function()
-    if ThePlayer and ThePlayer.components.playercontroller then
-      ThePlayer.components.playercontroller:RefreshReticule()
-    end
-  end)
+  inst:ListenForEvent("onremove", RefreshLocalReticule)
 
   inst.entity:SetPristine()
 

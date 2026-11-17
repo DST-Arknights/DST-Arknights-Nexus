@@ -19,7 +19,7 @@ local function DoArmorHealthExchange(inst)
   end
 
   -- owner 有标签时不执行该任务
-  if owner:HasTag("no_armor_construct_exchange") then
+  if owner:HasTag("no_construct_armor_exchange") or owner:HasTag("no_armor_construct_exchange") then
     return
   end
 

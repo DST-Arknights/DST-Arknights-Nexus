@@ -212,7 +212,8 @@ end
 
 -- 是否可以进行精英化提升（由星级 + 精英化配置决定）
 function ArkElite:CanEliteUp()
-  return self.inst.replica.ark_elite:IsAtLevelCap()
+  return self.elite < _getMaxEliteByRarity(self.rarity)
+    and self.inst.replica.ark_elite:IsAtLevelCap()
 end
 
 -- 强制设置精英化阶段（无视当前经验是否满级），并释放 overflowExp

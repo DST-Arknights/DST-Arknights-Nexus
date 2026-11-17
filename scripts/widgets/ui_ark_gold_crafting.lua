@@ -53,12 +53,12 @@ local UIArkGoldCrafting = Class(Widget, function(self, owner, spacing)
     self.gold = AddCurrency(self, spacing / 2, "icon_gold.tex")
 
     -- 初始刷新 & 监听轻量货币变动事件
-    self.owner:DoTaskInTime(0, function()
+    self.inst:DoTaskInTime(0, function()
         self:Refresh()
     end)
-    self.owner:ListenForEvent("ark_currency_changed", function()
+    self.inst:ListenForEvent("ark_currency_changed", function()
         self:Refresh()
-    end)
+    end, self.owner)
 end)
 
 function UIArkGoldCrafting:Refresh()

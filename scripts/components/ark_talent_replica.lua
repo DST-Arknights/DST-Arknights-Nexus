@@ -32,6 +32,7 @@ end
 local ArkTalentReplica = Class(function(self, inst)
   self.inst = inst
   self.states    = {}          -- 索引 -> state
+  self.maxTalentCount = MAX_TALENT_COUNT
   self.talentIds = {}          -- 索引 -> 天赋id
   self.talentIdToIndex = {}    -- 天赋id -> 索引
   self.replicaTalents = {}     -- 天赋id -> ReplicaSingleTalent 缓存

@@ -16,57 +16,33 @@ SpDamageUtil.DefineSpType("true_damage", {
     end,
 })
 
--- 使用 Symbol 作为缓存标记
-local TIMELINE_RESCALED_KEY = GLOBAL.Symbol("timeline_rescaled")
-local ORIGINAL_TIMES_KEY = GLOBAL.Symbol("original_times")
+local ORIGINAL_ATTACK_STATE_KEY = GLOBAL.Symbol("original_attack_state")
 
 local function RescaleTimeline(self, val)
-    local timeline = self.currentstate and self.currentstate.timeline
-    if not timeline then
+    local original = self[ORIGINAL_ATTACK_STATE_KEY]
+    if val == nil or val == 1 then
+        if original ~= nil then
+            self.currentstate = original
+            self[ORIGINAL_ATTACK_STATE_KEY] = nil
+        end
         return
     end
 
-    -- 如果要重置（val == nil 或 1）
-    if val == nil or val == 1 then
-        -- 如果已经是原始状态，无需重置
-        if not timeline[TIMELINE_RESCALED_KEY] then
-            return
-        end
-        
-        -- 恢复原始时间
-        local original_times = timeline[ORIGINAL_TIMES_KEY]
-        if original_times then
-            for i, v in ipairs(timeline) do
-                v.time = original_times[i]
-            end
-        end
-        
-        -- 清除标记
-        timeline[TIMELINE_RESCALED_KEY] = nil
-        timeline[ORIGINAL_TIMES_KEY] = nil
-    else
-        -- 如果已经缩放过相同的值，跳过
-        if timeline[TIMELINE_RESCALED_KEY] == val then
-            return
-        end
-        
-        -- 保存原始时间（如果还没保存过）
-        if not timeline[ORIGINAL_TIMES_KEY] then
-            timeline[ORIGINAL_TIMES_KEY] = {}
-            for i, v in ipairs(timeline) do
-                timeline[ORIGINAL_TIMES_KEY][i] = v.time
-            end
-        end
-        
-        -- 应用新的缩放
-        local original_times = timeline[ORIGINAL_TIMES_KEY]
-        for i, v in ipairs(timeline) do
-            v.time = original_times[i] / val
-        end
-        
-        -- 标记当前缩放值
-        timeline[TIMELINE_RESCALED_KEY] = val
+    original = original or self.currentstate
+    if original == nil or original.timeline == nil then
+        return
     end
+
+    -- State 和 TimeEvent 由所有同状态图实体共享，仅复制本次攻击会修改的部分。
+    local state = setmetatable(shallowcopy(original), getmetatable(original))
+    state.timeline = shallowcopy(original.timeline)
+    for i, event in ipairs(original.timeline) do
+        local scaled = setmetatable(shallowcopy(event), getmetatable(event))
+        scaled.time = event.time / val
+        state.timeline[i] = scaled
+    end
+    self[ORIGINAL_ATTACK_STATE_KEY] = original
+    self.currentstate = state
 end
 
 local function UpdateAttackSpeed(inst, speed)

@@ -9,6 +9,8 @@ local ArkSkill = Class(function(self, inst)
   self.inst:AddTag("ark_skill")
   self.skillsById = {}
   self.installedSkills = {}
+  -- 超出当前插槽容量的旧档先完整保留，释放插槽后再恢复。
+  self._pendingSkills = { installedSkills = {}, skills = {} }
   self.builtinSkillProfilesById = {}
   self._onBuiltinEliteChanged = function()
     self:_SyncBuiltinSkills()
@@ -549,16 +551,22 @@ end
 -- 激活时自动挂载，deactivate（含 Cancel）时自动清除，读档恢复时也会正确挂载。
 -- fn 签名同 HookFunction。
 function SingleSkill:HookFunctionWhileActivating(obj, funcName, fn)
-  self:_AddCallback("ark_skill_activate_effect", function()
-    self:HookFunction(obj, funcName, fn)
-  end)
-  self:_AddCallback("ark_skill_deactivate", function()
-    self:UnhookFunction(obj, funcName, fn)
-  end)
-  -- 读档恢复：已处于激活状态则立即挂载
-  if self:IsActivating() then
-    self:HookFunction(obj, funcName, fn)
+  local active = false
+  local function Attach()
+    if not active and self:IsActivating() then
+      self:HookFunction(obj, funcName, fn)
+      active = true
+    end
   end
+  local function Detach()
+    if active then
+      self:UnhookFunction(obj, funcName, fn)
+      active = false
+    end
+  end
+  self:_AddCallback("ark_skill_activate_effect", Attach)
+  self:_AddCallback("ark_skill_deactivate", Detach)
+  Attach()
 end
 
 -- ── 事件监听系统（SingleSkill 层）─────────────────────────────────────────
@@ -570,7 +578,7 @@ end
 function SingleSkill:ListenForEventWhileActivating(event, fn, source)
   local activeToken = nil
   self:_AddCallback("ark_skill_activate_effect", function()
-    if not activeToken then
+    if not activeToken and self:IsActivating() then
       activeToken = self:ListenForEvent(event, fn, source)
     end
   end)
@@ -587,21 +595,28 @@ end
 
 -- 仅在技能已解锁期间生效；充能、BUFF、弹药态都属于 Unlocked，只有 LOCKED 会卸载。
 function SingleSkill:HookFunctionWhileUnlocked(obj, funcName, fn)
-  self:_AddCallback("ark_skill_unlocked", function()
-    self:HookFunction(obj, funcName, fn)
-  end)
-  self:_AddCallback("ark_skill_locked", function()
-    self:UnhookFunction(obj, funcName, fn)
-  end)
-  if self:IsUnlocked() then
-    self:HookFunction(obj, funcName, fn)
+  local active = false
+  local function Attach()
+    if not active and self:IsUnlocked() then
+      self:HookFunction(obj, funcName, fn)
+      active = true
+    end
   end
+  local function Detach()
+    if active then
+      self:UnhookFunction(obj, funcName, fn)
+      active = false
+    end
+  end
+  self:_AddCallback("ark_skill_unlocked", Attach)
+  self:_AddCallback("ark_skill_locked", Detach)
+  Attach()
 end
 
 function SingleSkill:ListenForEventWhileUnlocked(event, fn, source)
   local activeToken = nil
   self:_AddCallback("ark_skill_unlocked", function()
-    if not activeToken then
+    if not activeToken and self:IsUnlocked() then
       activeToken = self:ListenForEvent(event, fn, source)
     end
   end)
@@ -801,7 +816,7 @@ function SingleSkill:AddEnergyProgress(value)
   if data.status ~= CONSTANTS.SKILL_STATUS.ENERGY_RECOVERING and data.status ~= CONSTANTS.SKILL_STATUS.BUFFING then
     return 0
   end
-  local cfg = self:GetConfig()
+  local energyRecoveryMode = self.configPatch.energyRecoveryMode or self:GetBaseConfig().energyRecoveryMode
   local lvl = self:GetLevelConfig()
   if data.activationStacks >= lvl.maxActivationStacks then
     return 0
@@ -825,7 +840,7 @@ function SingleSkill:AddEnergyProgress(value)
   -- 自动充能模式仅在“整数进度未变化且充能层数也未变化”时跳过同步。
   -- 层数跨阈值（尤其 activationEnergy = 1）时 energyProgress 可能回到同一整数区间，
   -- 若只比较进度会漏掉 activationStacks 的变化，导致客户端永远停在旧层数。
-  local skipSync = cfg.energyRecoveryMode == CONSTANTS.ENERGY_RECOVERY_MODE.AUTO
+  local skipSync = energyRecoveryMode == CONSTANTS.ENERGY_RECOVERY_MODE.AUTO
       and oldActivationStacks == data.activationStacks
       and math.floor(oldEnergyProgress) == math.floor(data.energyProgress)
   if not skipSync then
@@ -885,6 +900,7 @@ function SingleSkill:Activate(params)
   if self:IsActivating() then
     return true
   end
+  self._pendingLoadEffect = nil
   if not params then params = { target = nil, targetPos = nil, force = false } end
   local data = self.data
   data.activationStacks = data.activationStacks - 1
@@ -1054,6 +1070,11 @@ function SingleSkill:OnLoad(saved)
   if not table.contains(CONSTANTS.SKILL_STATUS, stateData.status) then
     return
   end
+  -- prefab 可能已解锁或激活技能，先撤销初始化效果，再应用存档状态。
+  if self:IsUnlocked() then
+    self:Lock()
+  end
+  self:_RemoveRestoredEntities()
   self.configPatch = DeserializeConfigPatch(saved.configPatch, self.id)
   self.configPatchString = SerializeConfigPatch(self.configPatch)
   self.data = MergeMaps(self.data, stateData)
@@ -1087,6 +1108,10 @@ function SingleSkill:Remove()
   -- 兜底：清理读档恢复的实体。
   -- 读档会经历"快照恢复 → SerializeUserSession → Remove"流程，临时玩家 v 恢复的
   -- 实体（如锚点A）若未被 deactivate 移除，此处统一清除，避免与新玩家的实体重复。
+  self:_RemoveRestoredEntities()
+end
+
+function SingleSkill:_RemoveRestoredEntities()
   if self._restoredEntities then
     for _, ent in ipairs(self._restoredEntities) do
       if ent and ent:IsValid() then
@@ -1105,7 +1130,7 @@ end
 function ArkSkill:CanAddSkill(id)
   assert(id, "Skill id is required")
   assert(GetArkSkillConfigById(id), "Config not found for skill id: " .. tostring(id))
-  if self.skillsById[id] then
+  if self.skillsById[id] or self._pendingSkills.skills[id] then
     return false, "SKILL_ALREADY_LEARNED"
   end
   if #self.installedSkills >= self.inst.replica.ark_skill.maxSkillCount then
@@ -1200,20 +1225,66 @@ function ArkSkill:_RestoreSkill(id)
     if not table.contains(self.installedSkills, id) then
       table.insert(self.installedSkills, id)
     end
-    return
+    return self.skillsById[id]
   end
   local ok = pcall(GetArkSkillConfigById, id)
   if not ok then
-    ArkLogger:Warn("Ark skill config not found, skip restore: " .. tostring(id))
+    ArkLogger:Warn("Ark skill config not found, defer restore: " .. tostring(id))
     return
   end
-  self:_InstallSkill(id)
+  if #self.installedSkills >= self.inst.replica.ark_skill.maxSkillCount then
+    return
+  end
+  return self:_InstallSkill(id)
+end
+
+function ArkSkill:_LoadSkillData(skill, saved)
+  saved = utils.cloneTable(saved)
+  skill:OnLoad(saved)
+  -- 玩家快照可能在 LoadPostPass 前重存，实体与 cfg 必须同步恢复。
+  DeserializeState(skill.data.state, skill)
+  if skill._cfgOnLoad then
+    skill._cfgOnLoad(skill, saved.cfg or {})
+  end
+  skill._pendingLoadEffect = skill:IsActivating()
+end
+
+function ArkSkill:_RestorePendingSkills()
+  if self._loadingSkills or self._cleaningSkills or self._restoringPendingSkills then
+    return
+  end
+  self._restoringPendingSkills = true
+  local pending = self._pendingSkills
+  local index = 1
+  while index <= #pending.installedSkills
+      and not self._cleaningSkills
+      and #self.installedSkills < self.inst.replica.ark_skill.maxSkillCount do
+    local id = pending.installedSkills[index]
+    local skill = self:_RestoreSkill(id)
+    if skill and not self._cleaningSkills then
+      local saved = pending.skills[id]
+      table.remove(pending.installedSkills, index)
+      pending.skills[id] = nil
+      self:_LoadSkillData(skill, saved)
+      self:_SyncBuiltinSkillState(id)
+      if skill._pendingLoadEffect and not self._cleaningSkills then
+        self.inst:DoTaskInTime(0, function()
+          if self.skillsById[id] == skill then
+            self:LoadPostPass(nil, { skills = { [id] = true } })
+          end
+        end)
+      end
+    else
+      index = index + 1
+    end
+  end
+  self._restoringPendingSkills = nil
 end
 
 function ArkSkill:AddSkill(id, limitTime)
   assert(id, "Skill id is required")
   assert(GetArkSkillConfigById(id), "Config not found for skill id: " .. tostring(id))
-  if self.skillsById[id] then
+  if self.skillsById[id] or self._pendingSkills.skills[id] then
     ArkLogger:Warn("Ark skill already exists for id: " .. tostring(id))
     return nil, "SKILL_ALREADY_LEARNED"
   end
@@ -1238,8 +1309,13 @@ function ArkSkill:AddSkill(id, limitTime)
 end
 
 function ArkSkill:RemoveSkill(id)
+  self._pendingSkills.skills[id] = nil
+  table.removearrayvalue(self._pendingSkills.installedSkills, id)
   local skill = self.skillsById[id]
-  if not skill then return end
+  if not skill then
+    self:_RestorePendingSkills()
+    return
+  end
   if not skill._removing then
     skill:Remove()
     -- Remove 内部会回调本方法完成卸载；外层调用检测到已卸载后直接返回。
@@ -1257,6 +1333,7 @@ function ArkSkill:RemoveSkill(id)
     self.inst:StopUpdatingComponent(self)
   end
   self.inst:PushEvent("ark_skill_status_changed", { skillId = id, removed = true })
+  self:_RestorePendingSkills()
 end
 
 -- 便捷的几个方法（by-id）
@@ -1345,18 +1422,32 @@ function ArkSkill:OnSave()
       data.skills[id] = savedSkill
     end
   end
+  for _, id in ipairs(self._pendingSkills.installedSkills) do
+    if not data.skills[id] then
+      table.insert(data.installedSkills, id)
+      data.skills[id] = utils.cloneTable(self._pendingSkills.skills[id])
+    end
+  end
   return data, refs
 end
 
 function ArkSkill:OnLoad(data)
-  if not data then
+  if not data or self._cleaningSkills then
     return
   end
-  self.installedSkills = {}
+  self._loadingSkills = true
   -- 第一步：恢复技能插槽（会触发 OnInstall，但不触发 OnAdd/ark_skill_added，避免 elite 等组件重置存档数据）
   if data.installedSkills then
     for _, id in ipairs(data.installedSkills) do
-      self:_RestoreSkill(id)
+      if self:_RestoreSkill(id) then
+        self._pendingSkills.skills[id] = nil
+        table.removearrayvalue(self._pendingSkills.installedSkills, id)
+      else
+        if not table.contains(self._pendingSkills.installedSkills, id) then
+          table.insert(self._pendingSkills.installedSkills, id)
+        end
+        self._pendingSkills.skills[id] = utils.cloneTable(data.skills and data.skills[id] or {})
+      end
     end
   end
   -- 第二步：恢复各技能的运行态数据
@@ -1364,20 +1455,14 @@ function ArkSkill:OnLoad(data)
     for id, skillData in pairs(data.skills) do
       local s = self.skillsById[id]
       if s then
-        s:OnLoad(skillData)
-        -- 同步恢复 state 中的实体（SpawnSaveRecord）。
-        -- 不能延后到 LoadPostPass：读档期间快照恢复流程会同步触发 SerializeUserSession，
-        -- 若此时实体未恢复，OnSave 会把剥离后的 state 重存成空档覆盖存档。
-        DeserializeState(s.data.state, s)
-        -- cfg 通道（技能开发者 OnLoad）同样同步调用，避免 LoadPostPass 异步被重存覆盖
-        if s._cfgOnLoad then
-          s._cfgOnLoad(s, skillData.cfg or {})
-        end
+        self:_LoadSkillData(s, skillData)
       end
     end
   end
   self:_SyncBuiltinSkills()
-  if self.inst:HasTag("player") then
+  self._loadingSkills = nil
+  self:_RestorePendingSkills()
+  if self.inst:HasTag("player") and not self._cleaningSkills then
     self.inst:DoTaskInTime(0, function()
       self:LoadPostPass(Ents, data)
     end)
@@ -1385,14 +1470,17 @@ function ArkSkill:OnLoad(data)
 end
 
 function ArkSkill:LoadPostPass(newents, data)
-  if not data or not data.skills then
+  if self._cleaningSkills or not data or not data.skills then
     return
   end
   for id, _ in pairs(data.skills) do
     local s = self.skillsById[id]
     -- 实体与 cfg 已在 OnLoad 同步恢复，这里只在读档后补触发激活效果（缓冲一轮，等实体/世界稳定）
-    if s and s:IsActivating() then
-      s:_EmitActivateEffect({ source = "load" })
+    if s and s._pendingLoadEffect then
+      s._pendingLoadEffect = nil
+      if s:IsActivating() then
+        s:_EmitActivateEffect({ source = "load" })
+      end
     end
   end
 end
@@ -1402,6 +1490,7 @@ end
 -- 与 OnRemoveEntity（实体被 Remove 移除，EntityScript:Remove 调用，如玩家下线/快照迁移临时玩家）
 -- 共用本清理，保证任何路径都释放技能及被接管的实体。
 function ArkSkill:_CleanupSkills()
+  self._cleaningSkills = true
   self.inst:RemoveEventCallback("ark_elite_changed", self._onBuiltinEliteChanged)
   -- RemoveSkill 会修改 skillsById/installedSkills，先复制快照避免 pairs 遍历跳项。
   local skills = {}

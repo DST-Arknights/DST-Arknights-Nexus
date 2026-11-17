@@ -23,31 +23,66 @@ end
 
 ------------------------------------------------------------------------
 
-local function ApplyFlyingPhysics(inst)
+local function ApplyFlyingPhysics(self)
+    local inst = self.inst
+    local locomotor = inst.components.locomotor
+    if self._groundsettings == nil then
+        self._groundsettings = {
+            collisionmask = inst.Physics ~= nil and inst.Physics:GetCollisionMask() or nil,
+            locomotor = locomotor,
+            slowmultiplier = locomotor ~= nil and locomotor.slowmultiplier or nil,
+            pathcaps = locomotor ~= nil and locomotor.pathcaps or nil,
+            fasteronroad = locomotor ~= nil and locomotor.fasteronroad,
+            triggerscreep = locomotor ~= nil and locomotor.triggerscreep,
+            allow_platform_hopping = locomotor ~= nil and locomotor.allow_platform_hopping,
+            drownable = inst.components.drownable,
+            -- The native constructor enables nil after setup, so preserve that intent.
+            drownable_enabled = inst.components.drownable ~= nil and inst.components.drownable.enabled ~= false,
+            flyingtag = inst:HasTag("flying"),
+        }
+    end
     if inst.Physics then
         RemovePhysicsColliders(inst)
     end
-    local locomotor = inst.components.locomotor
     if locomotor then
         locomotor:SetSlowMultiplier(.6)
-        locomotor.pathcaps = { player = true, ignorecreep = true, allowocean = true }
+        locomotor.pathcaps = shallowcopy(locomotor.pathcaps or {})
+        locomotor.pathcaps.player = true
+        locomotor.pathcaps.ignorecreep = true
+        locomotor.pathcaps.allowocean = true
+        locomotor.pathcaps.ignoreLand = nil
         locomotor.fasteronroad = false
         locomotor:SetTriggersCreep(false)
         locomotor:SetAllowPlatformHopping(false)
     end
+    if inst.components.drownable ~= nil then
+        inst.components.drownable.enabled = false
+    end
 end
 
-local function RestoreGroundPhysics(inst)
-    if not inst:HasTag("playerghost") and inst.Physics then
-        ChangeToCharacterPhysics(inst)
+local function RestoreGroundPhysics(self)
+    local settings = self._groundsettings
+    if settings == nil then
+        return
+    end
+    self._groundsettings = nil
+    local inst = self.inst
+    if not inst:HasTag("playerghost") and inst.Physics and settings.collisionmask ~= nil then
+        inst.Physics:SetCollisionMask(settings.collisionmask)
     end
     local locomotor = inst.components.locomotor
-    if locomotor then
-        locomotor:SetSlowMultiplier(1)
-        locomotor.pathcaps = { player = true, ignorecreep = true }
-        locomotor.fasteronroad = true
-        locomotor:SetTriggersCreep(true)
-        locomotor:SetAllowPlatformHopping(true)
+    if locomotor ~= nil and locomotor == settings.locomotor then
+        locomotor:SetSlowMultiplier(settings.slowmultiplier)
+        locomotor.pathcaps = settings.pathcaps
+        locomotor.fasteronroad = settings.fasteronroad
+        locomotor:SetTriggersCreep(settings.triggerscreep)
+        locomotor:SetAllowPlatformHopping(settings.allow_platform_hopping)
+    end
+    if inst.components.drownable ~= nil and inst.components.drownable == settings.drownable then
+        inst.components.drownable.enabled = settings.drownable_enabled
+    end
+    if not settings.flyingtag then
+        inst:RemoveTag("flying")
     end
 end
 
@@ -68,6 +103,10 @@ local function OnNewState(inst)
     end
 end
 
+local function OnRespawnedFromGhost(inst)
+    inst.components.ark_flyer:Land()
+end
+
 ------------------------------------------------------------------------
 
 local ArkFlyer = Class(function(self, inst)
@@ -77,9 +116,7 @@ local ArkFlyer = Class(function(self, inst)
     self._target = 0
 
     inst:ListenForEvent("newstate", OnNewState)
-    inst:ListenForEvent("ms_respawnedfromghost", function()
-        self:Land()
-    end)
+    inst:ListenForEvent("ms_respawnedfromghost", OnRespawnedFromGhost)
 end)
 
 ------------------------------------------------------------------------
@@ -175,17 +212,8 @@ function ArkFlyer:SetMode(mode)
     self._target = 1
 
     local inst = self.inst
+    ApplyFlyingPhysics(self)
     inst:AddTag("flying")
-    ApplyFlyingPhysics(inst)
-
-    -- drownable 处理
-    if inst.components.drownable then
-        if TheWorld:HasTag("cave") then
-            inst:RemoveComponent("drownable")
-        else
-            inst.components.drownable.enabled = false
-        end
-    end
 
     -- 暂时保留飞行时的地面阴影
     -- if inst.DynamicShadow then
@@ -211,18 +239,7 @@ function ArkFlyer:Land()
     if not self:IsAirborne() or self._target <= 0 then return end
     self._target = 0
 
-    local inst = self.inst
-    RestoreGroundPhysics(inst)
-    inst:RemoveTag("flying")
-
-    -- drownable 恢复
-    if TheWorld:HasTag("cave") then
-        if not inst.components.drownable then
-            inst:AddComponent("drownable")
-        end
-    elseif inst.components.drownable then
-        inst.components.drownable.enabled = true
-    end
+    RestoreGroundPhysics(self)
 
     -- 起飞时未关闭地面阴影，这里不需要恢复
     -- if inst.DynamicShadow then
@@ -271,11 +288,14 @@ function ArkFlyer:OnLoad(data)
 end
 
 function ArkFlyer:OnRemoveFromEntity()
+    RestoreGroundPhysics(self)
+    self.inst:StopUpdatingComponent(self)
     if self._loadtask ~= nil then
         self._loadtask:Cancel()
         self._loadtask = nil
     end
     self.inst:RemoveEventCallback("newstate", OnNewState)
+    self.inst:RemoveEventCallback("ms_respawnedfromghost", OnRespawnedFromGhost)
 end
 
 ------------------------------------------------------------------------

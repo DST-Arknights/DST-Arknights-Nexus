@@ -5,7 +5,8 @@
 -- 包装器会直接保留一条到 original 的函数 upvalue 链，
 -- 兼容 soraupvaluehelper 这类仅递归 function upvalue 的查找工具。
 --
--- 注册表以弱 key 持有 obj，obj 被 GC 后对应条目自动消失。
+-- 注册表不持有 obj 或 Hook 链；链由目标上的调度器保活。
+-- Lua 5.1 中 middleware 可能闭包引用 obj，因此 key 和 value 都必须为弱引用。
 --
 -- 用法：
 --   ArkHooks.HookFunction(obj, funcName, fn)
@@ -16,7 +17,7 @@
 -- ── 注册表 ────────────────────────────────────────────────────────────────────
 -- _registry[obj] = { [funcName] = entry }
 -- entry = { original = fn, mws = [ fn, ... ] }
-local _registry = setmetatable({}, { __mode = "k" })
+local _registry = setmetatable({}, { __mode = "kv" })
 
 local function _noop(...)
 end
@@ -54,6 +55,8 @@ local function _getOrCreateEntry(obj, funcName)
     -- 安装调度器；链空时透传，不还原原函数（保持与其他模组 hook 的兼容性）
     -- dispatch(i) 每层使用独立的 i 值，支持同一函数的递归/重入调用。
     obj[funcName] = function(...)
+      -- 调度器持有整张对象索引，确保 GC 后仍能继续注册和移除 Hook。
+      local hooks = objHooks
       local _ = original_ref
       return dispatch(1, ...)
     end
