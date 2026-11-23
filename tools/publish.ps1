@@ -4,6 +4,7 @@
 #
 # 用法:
 #   pwsh ./tools/publish.ps1 -Bump patch
+#   pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md
 #   pwsh ./tools/publish.ps1 patch
 #   pwsh ./tools/publish.ps1 -Bump patch -New
 #   pwsh ./tools/publish.ps1 major -New
@@ -15,6 +16,7 @@
 #   -ProjectConfig 目标项目内嵌的差异化配置（由薄代理传入）
 #     SteamDescriptionMarkdown / SteamDescriptionOutput 均使用相对路径数组，输入与输出按顺序一一对应
 #   -Bump       版本升级类型: patch（补丁）, minor（次版本）, major（主版本）
+#   -ChangelogFile 当前会话提供的 UTF-8 双语更新摘要正文；指定后不调用 AI
 #   -New        首次发布：跳过 AI 更新记录、记录校验和 description 更新，仍执行版本递增
 #   -SkipChecks 跳过依赖检查
 #   -DryRun     试运行：仅显示将执行的操作，不做实际修改
@@ -36,7 +38,11 @@ param(
 
     [switch]$SkipChecks,
 
-    [switch]$DryRun
+    [switch]$DryRun,
+
+    [Parameter(ParameterSetName = 'Publish')]
+    [ValidateNotNullOrEmpty()]
+    [string]$ChangelogFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,5 +91,9 @@ if ($DistOnly) {
     Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -DistOnly -DryRun:$DryRun
 }
 else {
-    Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -Bump $Bump -New:$New -SkipChecks:$SkipChecks -DryRun:$DryRun
+    $changelogArgs = @{}
+    if ($PSBoundParameters.ContainsKey('ChangelogFile')) {
+        $changelogArgs.ChangelogFile = $ChangelogFile
+    }
+    Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -Bump $Bump -New:$New -SkipChecks:$SkipChecks -DryRun:$DryRun @changelogArgs
 }

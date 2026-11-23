@@ -26,6 +26,9 @@ pwsh ./tools/publish.ps1 -Bump major
 # 试运行（不实际修改任何内容）
 pwsh ./tools/publish.ps1 -Bump patch -DryRun
 
+# 使用当前会话编写的更新摘要（不调用外部 AI）
+pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md
+
 # 跳过依赖检查
 pwsh ./tools/publish.ps1 -Bump patch -SkipChecks
 
@@ -42,7 +45,7 @@ pwsh ./tools/publish.ps1 -DistOnly
 **发布流程：**
 1. 检查依赖工具（git）                         ← 确定性，快速
 2. 检查翻译完整性（PO 文件 msgctxt 对齐）       ← 硬性要求，放前面
-3. AI：通过 OpenAI 兼容 HTTP API 总结 git 提交   ← 配置检查通过后才请求
+3. 使用 `-ChangelogFile` 提供的摘要；未提供时通过 AI HTTP API 总结 git 提交
 4. 验证 changelog 条目存在且有内容
 5. 运行项目特定的前置钩子（生成物品表等）
 5.5 将配置的项目 Markdown 介绍逐份转换为 Steam BBCode 文本（可选，源枢不使用）
@@ -63,7 +66,7 @@ tools/
     ├── check-deps.ps1          ← 依赖检查
     ├── translation-check.ps1   ← 翻译完整性检查
     ├── modinfo.ps1             ← modinfo.lua 操作（版本 + description）
-    ├── changelog.ps1           ← CHANGELOG.md 读写 + AI 总结编排
+    ├── changelog.ps1           ← 摘要文件校验 + CHANGELOG.md 读写 + AI 总结编排
     ├── ai-quick-request.ps1    ← OpenAI 兼容非流式请求
     ├── git-ops.ps1             ← Git 提交 + 打 tag
     ├── dist.ps1                ← 拷贝到 dist（黑名单机制）
@@ -73,9 +76,33 @@ tools/
 
 其他 DST mod 不再复制 `tools/publish/` 公共脚本，也不再维护单独的 config 文件；每个项目尽可能只保留一个 `tools/publish.ps1`。公共流程、检查、changelog、dist 拷贝和 Workshop 转换均由本项目维护。
 
-### AI changelog 请求配置
+### 当前会话提供更新摘要
 
-发布时需要生成 changelog 的情况下，脚本优先读取被 `.gitignore` 忽略的项目根目录文件 `.ai.env`，缺少的字段再读取同名环境变量。API Key 不应写入仓库。
+委托当前 Agent 发布时，由当前 Agent 根据会话上下文，并核对上次 tag 后的提交和待发布变更，编写摘要文件后传入 `-ChangelogFile`。这样会直接使用已有上下文，不再请求新的 AI。直接手动发布且不传此参数时，仍按原流程调用 AI。
+
+摘要文件使用 UTF-8，只写正文，不含版本标题或日期。例如 `temp/release-notes.md`：
+
+```markdown
+- 新增建筑范围预览。
+- 修复装备加成未正确生效的问题。
+---
+- Added building range previews.
+- Fixed equipment bonuses not applying correctly.
+```
+
+中文要点在前，独行 `---` 后是数量相同、顺序对应的英文要点。只保留玩家可感知的变化，合并相关内容，通常每种语言不超过 3–5 条。版本号和日期由脚本自动添加。
+
+每次发布重新生成摘要，不复用上次的内容。文件路径相对命令执行目录解析，也可使用绝对路径。建议放在项目已有的 `temp/`，此目录不会入库或进入 dist。先检查效果：
+
+```powershell
+pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md -DryRun
+```
+
+指定摘要文件时不读取 AI 配置或调用 API。文件缺失、为空或格式不合法会直接阻断；`-DryRun` 也会校验并展示摘要，但不会写入。此参数不能与 `-New` 或 `-DistOnly` 同时使用。
+
+### AI changelog 请求配置（未提供摘要文件时）
+
+发布时需要生成 changelog 且未传入 `-ChangelogFile` 的情况下，脚本优先读取被 `.gitignore` 忽略的项目根目录文件 `.ai.env`，缺少的字段再读取同名环境变量。API Key 不应写入仓库。
 
 ```text
 OPENAI_API_KEY=你的 API Key

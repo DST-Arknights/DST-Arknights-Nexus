@@ -3,7 +3,7 @@
 # 编排完整发布流程:
 #   1. 检查依赖 (git)                              ← 确定性，快速
 #   2. 检查翻译完整性                               ← 硬性要求，放在前面
-#   3. AI: 通过 OpenAI 兼容 HTTP API 生成 changelog ← 翻译检查通过后才跑
+#   3. 使用会话提供的摘要，或通过 HTTP API 生成 changelog
 #   4. 验证 changelog 条目存在且有内容
 #   5. 运行项目特定发布前钩子
 #   5.5 将项目 Steam 介绍 Markdown 转换为可粘贴的 BBCode 文本
@@ -15,6 +15,7 @@
 #
 # 用法 (通过 tools/publish.ps1 入口):
 #   pwsh ./tools/publish.ps1 -Bump patch [-New] [-SkipChecks] [-DryRun]
+#   pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md
 #   pwsh ./tools/publish.ps1 -ProjectRoot <mod目录> -Bump patch
 #   pwsh ./tools/publish.ps1 -ProjectRoot <mod目录> -DistOnly
 
@@ -34,7 +35,10 @@ function Publish-Mod {
 
         [switch]$SkipChecks,
 
-        [switch]$DryRun
+        [switch]$DryRun,
+
+        [ValidateNotNullOrEmpty()]
+        [string]$ChangelogFile
     )
 
     $ErrorActionPreference = 'Stop'
@@ -93,6 +97,12 @@ function Publish-Mod {
     if ($DistOnly -and $New) {
         throw "-New 仅用于完整首次发布，不能与 -DistOnly 同时使用。"
     }
+    $hasChangelogFile = $PSBoundParameters.ContainsKey('ChangelogFile')
+    if ($hasChangelogFile -and ($New -or $DistOnly)) {
+        throw "-ChangelogFile 不能与 -New 或 -DistOnly 同时使用。"
+    }
+    # 提前读取并校验；输入有误时阻断，不能悄悄回退到 AI。
+    $changelogSummary = if ($hasChangelogFile) { Read-ChangelogSummary -Path $ChangelogFile } else { $null }
 
     # --------------------------------------------------
     # 步骤 0: 试运行横幅
@@ -154,18 +164,28 @@ function Publish-Mod {
     }
 
     # --------------------------------------------------
-    # 步骤 3: AI 生成 Changelog（高失败风险/高成本 - 硬性检查通过后才跑）
-    #    此步骤调用 OpenAI 兼容 HTTP API 总结 git 提交。
-    #    如果失败，项目文件完全未被改动。
+    # 步骤 3: 生成 Changelog
+    #    当前会话提供摘要时直接使用，否则调用 HTTP API 总结 git 提交。
     # --------------------------------------------------
     # 计算目标版本号（只读，仅供 changelog 标题使用）
     $oldVersion = Get-ModinfoVersion -ModinfoPath $modinfoPath
     $newVersion = Bump-SemVer -Version $oldVersion -BumpType $Bump
     Write-Host "        $oldVersion -> $newVersion (升级类型: $Bump)"
 
-    Write-Host "`n[3/10] AI 生成 Changelog..." -ForegroundColor Yellow
+    Write-Host "`n[3/10] 生成 Changelog..." -ForegroundColor Yellow
     if ($New) {
         Write-Host "[跳过]  首次发布模式 (-New)，不生成或更新 CHANGELOG.md"
+    }
+    elseif ($hasChangelogFile) {
+        if (-not $DryRun) {
+            $entry = "## v$newVersion ($(Get-Date -Format 'yyyy-MM-dd'))`n`n$changelogSummary`n"
+            Write-ChangelogEntry -ChangelogPath $changelogPath -Version $newVersion -Content $entry
+            Write-Host "[完成]  当前会话提供的摘要已写入 CHANGELOG.md（未调用 AI）"
+        }
+        else {
+            Write-Host "[试运行]  将使用摘要文件: $ChangelogFile（不调用 AI）"
+            Write-Host $changelogSummary
+        }
     }
     else {
         if (-not $DryRun) {
@@ -177,7 +197,7 @@ function Publish-Mod {
     }
 
     # --------------------------------------------------
-    # 步骤 4: 验证 AI 输出（CHANGELOG.md 就绪?）
+    # 步骤 4: 验证更新记录（CHANGELOG.md 就绪?）
     # --------------------------------------------------
     Write-Host "`n[4/10] 验证 v$newVersion 的 changelog 条目..." -ForegroundColor Yellow
     if ($New) {

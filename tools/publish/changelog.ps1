@@ -1,6 +1,7 @@
 # Changelog 管理（跨 DST mod 项目可复用）
 #
-# AI 辅助工作流:
+# 更新摘要来源：当前会话通过 -ChangelogFile 提供，或由 AI 总结提交记录。
+# AI 辅助工作流（未提供摘要文件时）:
 #   [AI 步骤 - 放在最前面，失败率最高]
 #   1. Get-CommitsSinceLastTag     → 提取原始 git 记录
 #   2. Invoke-AIChangelog           → 调用 OpenAI 兼容 HTTP API 总结 → 写入 CHANGELOG.md
@@ -8,6 +9,45 @@
 #   [确定性步骤 - 仅 AI 成功后才执行]
 #   3. Test-ChangelogReady          → 验证条目存在且有内容
 #   4. Get-VersionDescriptionBlock  → 读取条目用于 modinfo description 插入
+
+function Read-ChangelogSummary {
+    <#
+    .SYNOPSIS
+    读取当前会话提供的 UTF-8 摘要正文，不包含版本标题。
+    格式：中文要点、独行 ---、对应英文要点。只读取和校验，不写入文件。
+    #>
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "[阻断] 未找到更新摘要文件: $Path"
+    }
+    $content = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
+    if ([string]::IsNullOrWhiteSpace($content)) {
+        throw "[阻断] 更新摘要文件为空: $Path"
+    }
+
+    $body = $content.Trim() -replace "`r`n", "`n"
+    $groups = @($body -split '(?m)^[ \t]*---[ \t]*$')
+    if ($groups.Count -ne 2) {
+        throw "[阻断] 更新摘要必须由中文要点、独行 ---、英文要点组成，不要包含版本标题。"
+    }
+    $counts = @(
+        foreach ($group in $groups) {
+            $lines = @($group -split "`n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            if ($lines.Count -eq 0 -or @($lines | Where-Object { $_ -notmatch '^-\s+\S.*$' }).Count -gt 0) {
+                throw "[阻断] 更新摘要的中英文分组都必须包含要点，每条以 '- ' 开头，不要包含版本标题或其他正文。"
+            }
+            $lines.Count
+        }
+    )
+    if ($counts[0] -ne $counts[1]) {
+        throw "[阻断] 更新摘要的中英文要点数量必须一致，并按顺序对应。"
+    }
+    return $body
+}
 
 # --------------------------------------------------
 # AI Changelog 生成（流水线中第一个执行）
@@ -243,7 +283,7 @@ function Test-ChangelogReady {
     <#
     .SYNOPSIS
     验证 CHANGELOG.md 中目标版本的条目存在且非空。
-    在 AI 生成之后调用，确认写入正确。
+    在生成更新记录之后调用，确认写入正确。
     就绪返回 $true，否则抛出描述性错误。
     #>
     param(
@@ -254,14 +294,14 @@ function Test-ChangelogReady {
     )
 
     if (-not (Test-Path $ChangelogPath)) {
-        throw "[阻断] 未找到 CHANGELOG.md: $ChangelogPath。AI 生成可能静默失败了。"
+        throw "[阻断] 未找到 CHANGELOG.md: $ChangelogPath。更新记录生成可能失败了。"
     }
 
     $content = Get-Content $ChangelogPath -Raw -Encoding UTF8
     $escapedVersion = [regex]::Escape($Version)
 
     if ($content -notmatch "##\s+v$escapedVersion") {
-        throw "[阻断] CHANGELOG.md 中未找到 v$Version 的条目。AI 生成可能失败了。"
+        throw "[阻断] CHANGELOG.md 中未找到 v$Version 的条目。更新记录生成可能失败了。"
     }
 
     # 定位版本段落（从 ## vX.Y.Z 到下一个 ## 或文件末尾）
@@ -272,7 +312,7 @@ function Test-ChangelogReady {
         # 从段落中提取所有符合 "- ..." 或 "* ..." 格式的要点行
         $bulletLines = [regex]::Matches($sectionBody, '^[-*]\s+.+', [System.Text.RegularExpressions.RegexOptions]::Multiline)
         if ($bulletLines.Count -eq 0) {
-            throw "[阻断] v$Version 的 changelog 条目中未找到任何 '- ' 格式的更新要点。AI 输出格式可能有问题。请检查 CHANGELOG.md。"
+            throw "[阻断] v$Version 的 changelog 条目中未找到任何 '- ' 格式的更新要点。请检查 CHANGELOG.md。"
         }
         $changes = ($bulletLines | ForEach-Object { $_.Value.Trim() }) -join "`n"
         Write-Host "[完成]  v$Version 的 changelog 条目就绪（$($bulletLines.Count) 条要点）"
