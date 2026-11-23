@@ -1,4 +1,18 @@
 # 版本更新记录
+## v2.12.6 (2026-11-24)
+
+- λ 指挥中心现可在建筑与魔法制作分类中找到。
+- 修复技能与天赋在读档、容量变化和移除时的状态恢复与清理问题。
+- 修复玩家间攻速相互影响，以及飞行结束后碰撞与移动状态恢复异常的问题。
+- 修复 M3茧甲生命交换结算，以及情绪徽章的情绪和共鸣保存问题。
+- 修复快捷键录制、目标选择、聊天表情及界面动画的交互与显示问题。
+---
+- The λ Command Center is now listed in the Structures and Magic crafting categories.
+- Fixed skill and talent state restoration and cleanup when loading saves, changing slot capacity, or removing them.
+- Fixed attack speed changes affecting other players and incorrect collision and movement restoration after flight.
+- Fixed M3 Cocoon Armor health exchange calculations and Sympathetic Pendant emotion and resonance saving.
+- Fixed interaction and display issues with hotkey capture, target selection, chat emoticons, and UI animations.
+
 ## v2.12.5 (2026-11-08)
 
 - 新增 λ 指挥中心与协同防御机制。
