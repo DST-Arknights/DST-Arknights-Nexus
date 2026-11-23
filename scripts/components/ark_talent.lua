@@ -347,20 +347,18 @@ function ArkTalent:_RestorePendingTalents()
   end
   self._restoringPendingTalents = true
   local pending = self._pendingTalents
-  local index = 1
-  while index <= #pending.installedTalents
-      and not self._cleaningTalents
-      and #self.installedTalents < self.inst.replica.ark_talent.maxTalentCount do
-    local id = pending.installedTalents[index]
-    local talent = self:_RestoreTalent(id)
-    if talent and not self._cleaningTalents then
-      local saved = pending.talents[id]
-      table.remove(pending.installedTalents, index)
+  -- OnInstall 可以卸载当前天赋或取消其他待恢复项，按快照遍历并按 ID 清理。
+  for _, id in ipairs(utils.cloneTable(pending.installedTalents)) do
+    if self._cleaningTalents or #self.installedTalents >= self.inst.replica.ark_talent.maxTalentCount then
+      break
+    end
+    local saved = pending.talents[id]
+    local talent = saved and self:_RestoreTalent(id)
+    if talent and not self._cleaningTalents and self.talentsById[id] == talent and pending.talents[id] == saved then
+      table.removearrayvalue(pending.installedTalents, id)
       pending.talents[id] = nil
       talent:OnLoad(utils.cloneTable(saved))
       self:_SyncBuiltinTalentState(id)
-    else
-      index = index + 1
     end
   end
   self._restoringPendingTalents = nil

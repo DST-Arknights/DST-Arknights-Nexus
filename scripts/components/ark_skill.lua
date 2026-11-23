@@ -1255,15 +1255,15 @@ function ArkSkill:_RestorePendingSkills()
   end
   self._restoringPendingSkills = true
   local pending = self._pendingSkills
-  local index = 1
-  while index <= #pending.installedSkills
-      and not self._cleaningSkills
-      and #self.installedSkills < self.inst.replica.ark_skill.maxSkillCount do
-    local id = pending.installedSkills[index]
-    local skill = self:_RestoreSkill(id)
-    if skill and not self._cleaningSkills then
-      local saved = pending.skills[id]
-      table.remove(pending.installedSkills, index)
+  -- OnInstall 可以卸载当前技能或取消其他待恢复项，按快照遍历并按 ID 清理。
+  for _, id in ipairs(utils.cloneTable(pending.installedSkills)) do
+    if self._cleaningSkills or #self.installedSkills >= self.inst.replica.ark_skill.maxSkillCount then
+      break
+    end
+    local saved = pending.skills[id]
+    local skill = saved and self:_RestoreSkill(id)
+    if skill and not self._cleaningSkills and self.skillsById[id] == skill and pending.skills[id] == saved then
+      table.removearrayvalue(pending.installedSkills, id)
       pending.skills[id] = nil
       self:_LoadSkillData(skill, saved)
       self:_SyncBuiltinSkillState(id)
@@ -1274,8 +1274,6 @@ function ArkSkill:_RestorePendingSkills()
           end
         end)
       end
-    else
-      index = index + 1
     end
   end
   self._restoringPendingSkills = nil

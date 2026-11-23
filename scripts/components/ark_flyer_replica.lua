@@ -26,15 +26,20 @@ local function OnNetStateDirty(inst)
     RefreshClientState(inst)
 end
 
+local function NotifyModeChanged(replica, mode)
+    local inst = replica.inst
+    local oldmode = replica._lastmode
+    replica._lastmode = mode
+    if oldmode ~= mode and inst.sg ~= nil and IsPredictionEnabled(inst) then
+        inst:PushEvent("ark_flyer_modechanged", { oldmode = oldmode, mode = mode })
+    end
+end
+
 local function OnModeDirty(inst)
     local replica = inst.replica and inst.replica.ark_flyer
     if replica ~= nil then
-        local mode, oldmode = replica:GetMode(), replica._lastmode
-        replica._lastmode = mode
-        RefreshClientState(inst)
-        if oldmode ~= mode and inst.sg ~= nil and IsPredictionEnabled(inst) then
-            inst:PushEvent("ark_flyer_modechanged", { oldmode = oldmode, mode = mode })
-        end
+        replica:RefreshClientUpdate()
+        NotifyModeChanged(replica, replica:GetMode())
     end
 end
 
@@ -160,9 +165,15 @@ function ArkFlyerReplica:RefreshClientUpdate()
 end
 
 function ArkFlyerReplica:OnUpdate()
-    if not IsPredictionEnabled(self.inst) or not self:IsAirborne() then
+    local inst = self.inst
+    -- 组件标记可能比模式 dirty 先同步，但旧 replica 仍注册在更新列表里。
+    local attached = inst.replica ~= nil and inst.replica.ark_flyer == self
+    if not attached or not IsPredictionEnabled(inst) or not self:IsAirborne() then
         self:StopClientUpdate()
         self:RestoreGroundPhysics()
+        if not attached then
+            NotifyModeChanged(self, MODES.GROUND)
+        end
         return
     end
 

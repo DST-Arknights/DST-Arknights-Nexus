@@ -296,6 +296,18 @@ function ArkFlyer:OnRemoveFromEntity()
     end
     self.inst:RemoveEventCallback("newstate", OnNewState)
     self.inst:RemoveEventCallback("ms_respawnedfromghost", OnRespawnedFromGhost)
+
+    -- 组件卸载后 replica 会失效，须在这之前同步地面状态。
+    local replica = GetReplica(self.inst)
+    if replica ~= nil then
+        local oldmode = replica:GetMode()
+        replica.net_percent:set(0)
+        replica.net_height_suspended:set(false)
+        if oldmode ~= MODES.GROUND then
+            replica.net_mode:set(MODES.GROUND)
+            self.inst:PushEvent("ark_flyer_modechanged", { oldmode = oldmode, mode = MODES.GROUND })
+        end
+    end
 end
 
 ------------------------------------------------------------------------

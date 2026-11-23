@@ -109,11 +109,7 @@ end)
 
 function ArkSkillDesc:RefreshConfig(descConfig)
   self.descConfig = descConfig
-  if self._onKey then
-    local mgr = GetHotKeyManager(ThePlayer)
-    mgr:CancelListenOnce(self._onKey)
-    self._onKey = nil
-  end
+  self:_CancelHotkeyCapture()
 
   self.hotKeyText = nil
   self.hotKeyButton = nil
@@ -296,7 +292,8 @@ function ArkSkillDesc:RefreshHotKey()
   if self.hotKeyText == nil then
     return
   end
-  local hotkey = ThePlayer.replica.ark_skill:GetHotkey(self.id)
+  local replica = self.owner.replica.ark_skill
+  local hotkey = replica and replica:GetHotkey(self.id)
   local hotKeyString = nil
   if hotkey ~= nil then
     hotKeyString = STRINGS.UI.CONTROLSSCREEN.INPUTS[1][hotkey]
@@ -311,7 +308,8 @@ function ArkSkillDesc:RefreshHotKey()
     self.hotKeyText:SetPosition(self._btnGroupLeft - gap - textW / 2, 0, 0)
   end
 
-  local isDuplicate = hotkey ~= nil and GetHotKeyManager(ThePlayer):GetHotkeyHandlerCount(hotkey) > 1
+  local manager = hotkey ~= nil and GetHotKeyManager(self.owner)
+  local isDuplicate = manager and manager:GetHotkeyHandlerCount(hotkey) > 1
   if isDuplicate then
     self.hotKeyText:SetColour(1, 0.2, 0.2, 1)
   else
@@ -321,29 +319,40 @@ end
 
 
 function ArkSkillDesc:SettingHotKey()
+  local manager = GetHotKeyManager(self.owner)
+  if manager == nil then return end
+  self:_CancelHotkeyCapture()
   self.cancelHotkeyButton:Show()
   self.hotKeyButton:Hide()
   self.hotKeyText:SetString(STRINGS.UI.ARK_SKILL.PRESS_ANY_KEY)
   self._onKey = function(key, down)
     if down then
       -- 不检查冲突, 注册为新的按键
-      ThePlayer.replica.ark_skill:SetHotkey(self.id, key)
+      self.owner.replica.ark_skill:SetHotkey(self.id, key)
       self:RefreshHotKey()
       self.cancelHotkeyButton:Hide()
       self.hotKeyButton:Show()
+      self._hotkeyManager = nil
+      self._onKey = nil
       return true -- 返回true表示消费事件并移除监听器
     end
   end
-  local mgr = GetHotKeyManager(ThePlayer)
-  mgr:ListenOnce(self._onKey)
+  self._hotkeyManager = manager
+  manager:ListenOnce(self._onKey)
+end
+
+function ArkSkillDesc:_CancelHotkeyCapture()
+  if self._hotkeyManager then
+    self._hotkeyManager:CancelListenOnce(self._onKey)
+    self._hotkeyManager = nil
+    self._onKey = nil
+  end
 end
 
 function ArkSkillDesc:CancelSettingHotKey()
   self.cancelHotkeyButton:Hide()
   self.hotKeyButton:Show()
-  local mgr = GetHotKeyManager(ThePlayer)
-  mgr:CancelListenOnce(self._onKey)
-  self._onKey = nil
+  self:_CancelHotkeyCapture()
   self:RefreshHotKey()
 end
 
@@ -352,11 +361,7 @@ function ArkSkillDesc:GetSize()
 end
 
 function ArkSkillDesc:Kill()
-  if self._onKey then
-    local mgr = GetHotKeyManager(ThePlayer)
-    mgr:CancelListenOnce(self._onKey)
-    self._onKey = nil
-  end
+  self:_CancelHotkeyCapture()
   -- 调用基类的 Kill 方法
   ArkSkillDesc._base.Kill(self)
 end

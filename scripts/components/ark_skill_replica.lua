@@ -144,6 +144,16 @@ function ReplicaSingleSkill:GetLevelParams()
   return levelConfig and levelConfig.params or {}
 end
 
+local function OnPlayerActivated(inst)
+  local replica = inst == ThePlayer and inst.replica.ark_skill or nil
+  if replica == nil then
+    return
+  end
+  for id in pairs(replica.skillIdToIndex) do
+    replica:RefreshHotkeyRegistration(id, replica:GetResolvedConfigById(id))
+  end
+end
+
 local ArkSkillReplica = Class(function(self, inst)
   self.inst = inst
   self.states = {}           -- 索引 -> state
@@ -153,6 +163,9 @@ local ArkSkillReplica = Class(function(self, inst)
   self.configPatches = {}
   self.replicaSkills = {}     -- 技能id -> ReplicaSingleSkill 缓存
   self.maxSkillCount = MAX_SKILL_COUNT
+  if not TheNet:IsDedicated() then
+    inst:ListenForEvent("playeractivated", OnPlayerActivated)
+  end
   -- 预制 4 个 state，用于同步状态数据
   for i = 1, MAX_SKILL_COUNT do
     local state = NetState(self.inst, "ark_skill")
@@ -382,31 +395,32 @@ end
 
 function ArkSkillReplica:RestoreDefaultHotkey(id)
   if TheNet:IsDedicated() then return end
-  local hotkey_mgr = GetHotKeyManager(self.inst)
-  local name = getHotkeyName(self.inst, id)
-  hotkey_mgr:RestoreDefaultHotkey(name)
+  local manager = GetHotKeyManager(self.inst)
+  if manager ~= nil then
+    manager:RestoreDefaultHotkey(getHotkeyName(self.inst, id))
+  end
 end
 
 function ArkSkillReplica:GetHotkey(id)
-  if not TheNet:IsDedicated() then
-    local hotkey = GetHotKeyManager(self.inst)
-    local name = getHotkeyName(self.inst, id)
-    return hotkey:GetHotkey(name)
-  end
+  if TheNet:IsDedicated() then return end
+  local manager = GetHotKeyManager(self.inst)
+  return manager and manager:GetHotkey(getHotkeyName(self.inst, id))
 end
 
 function ArkSkillReplica:UnregisterHotkey(id)
   if TheNet:IsDedicated() then return end
-  local hotkey = GetHotKeyManager(self.inst)
-  local name = getHotkeyName(self.inst, id)
-  hotkey:Unregister(name)
+  local manager = GetHotKeyManager(self.inst)
+  if manager ~= nil then
+    manager:Unregister(getHotkeyName(self.inst, id))
+  end
 end
 
 function ArkSkillReplica:RegisterHotkey(id, hotkey)
   if TheNet:IsDedicated() then return end
-  local hotkey_mgr = GetHotKeyManager(self.inst)
+  local manager = GetHotKeyManager(self.inst)
+  if manager == nil then return end
   local name = getHotkeyName(self.inst, id)
-  hotkey_mgr:Register(name, function()
+  manager:Register(name, function()
     self:UseSkill(id)
   end, hotkey)
 end
@@ -415,14 +429,15 @@ function ArkSkillReplica:SetHotkey(id, hotkey)
   ArkLogger:Info("Setting hotkey for skill " .. id .. ": " .. tostring(hotkey))
   if not hotkey then return end
   if TheNet:IsDedicated() then return end
-  local hotkey_mgr = GetHotKeyManager(self.inst)
+  local manager = GetHotKeyManager(self.inst)
+  if manager == nil then return end
   local name = getHotkeyName(self.inst, id)
   -- 先注册 handler（如果尚未注册）
-  hotkey_mgr:Register(name, function()
+  manager:Register(name, function()
     self:UseSkill(id)
   end, hotkey)
   -- 持久化用户设置的新按键值
-  hotkey_mgr:SetHotkey(name, hotkey)
+  manager:SetHotkey(name, hotkey)
 end
 
 function ArkSkillReplica:TryActivateSkill(id)

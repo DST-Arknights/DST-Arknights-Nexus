@@ -12,10 +12,6 @@ local function getUserId(player)
     return player.userid or "local_player"
 end
 
-local function getPersistentKey(player)
-    return PERSISTENT_KEY_PREFIX .. getUserId(player)
-end
-
 local function serializeData(data)
     local lines = { "return {" }
     for name, hotkey in pairs(data) do
@@ -66,6 +62,13 @@ function HotKeyManager.Get(player)
     end
 
     local manager = HotKeyManager.instances[player]
+    -- HUD 销毁晚于 onremove，允许调用方继续用旧管理器取消录键。
+    if manager ~= nil and manager.player == nil then
+        return manager
+    end
+    if player ~= ThePlayer or not player:IsValid() then
+        return nil
+    end
     if manager == nil then
         manager = createManager(player)
         HotKeyManager.instances[player] = manager
@@ -74,17 +77,26 @@ function HotKeyManager.Get(player)
     return manager
 end
 
+local function OnPlayerRemoved(player)
+    local manager = HotKeyManager.instances[player]
+    if manager then
+        -- 断开弱键表的值对键的引用，旧玩家在 Lua 5.1 中才能回收。
+        manager.player = nil
+        manager:_UninstallHook()
+        manager.registry = {}
+        manager.tempListeners = {}
+    end
+end
+
 function Manager:_Initialize()
-    self.player:ListenForEvent("onremove", function()
-        self:_UninstallHook()
-    end)
+    self.player:ListenForEvent("onremove", OnPlayerRemoved)
     self:_InstallHook()
     self:_LoadPersistentData()
 end
 
 function Manager:_Save()
     HotKeyManager.persistentData[self.userid] = self.data
-    TheSim:SetPersistentString(getPersistentKey(self.player), serializeData(self.data), false)
+    TheSim:SetPersistentString(PERSISTENT_KEY_PREFIX .. self.userid, serializeData(self.data), false)
 end
 
 function Manager:_ApplyDataToRegistry()
@@ -102,7 +114,7 @@ function Manager:_ApplyDataToRegistry()
 end
 
 function Manager:_LoadPersistentData()
-    TheSim:GetPersistentString(getPersistentKey(self.player), function(success, raw)
+    TheSim:GetPersistentString(PERSISTENT_KEY_PREFIX .. self.userid, function(success, raw)
         local loadedData = success and deserializeData(raw) or {}
 
         for name, hotkey in pairs(loadedData) do
@@ -145,6 +157,7 @@ function Manager:GetHotkey(name)
 end
 
 function Manager:SetHotkey(name, hotkey)
+    if self.player == nil then return end
     self.data[name] = hotkey
 
     local info = self.registry[name]
@@ -167,6 +180,7 @@ function Manager:RestoreDefaultHotkey(name)
 end
 
 function Manager:Register(name, handler, defaultHotkey)
+    if self.player == nil then return end
     local info = self.registry[name] or {}
     info.handler = handler
     info.defaultHotkey = defaultHotkey
@@ -191,7 +205,7 @@ function Manager:Unregister(name)
 end
 
 function Manager:ListenOnce(callback)
-    if callback == nil then
+    if self.player == nil or callback == nil then
         return
     end
     self.tempListeners[#self.tempListeners + 1] = callback
@@ -207,7 +221,7 @@ function Manager:CancelListenOnce(callback)
 end
 
 function Manager:_CanHandleInput()
-    if IsPaused() then
+    if self.player ~= ThePlayer or IsPaused() then
         return false
     end
 
