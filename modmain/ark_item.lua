@@ -68,16 +68,16 @@ local function componentEdible(inst, args)
   if args.oneatenfn then
     inst.components.edible:SetOnEatenFn(args.oneatenfn)
   elseif args.oneatenbuffs then
-    for _, buff in ipairs(args.oneatenbuffs) do
-      inst.components.edible:SetOnEatenFn(function(inst, eater)
+    local buffs = args.oneatenbuffs
+    inst.components.edible:SetOnEatenFn(function(inst, eater)
+      for _, buff in ipairs(buffs) do
         if type(buff) == 'string' then
           eater:AddDebuff(buff, buff)
         elseif type(buff) == 'table' then
           eater:AddDebuff(buff.name, buff.prefab, buff.data, buff.skin_test, buff.pref_buff_fn)
-          return
         end
-      end)
-    end
+      end
+    end)
   end
 end
 
@@ -283,6 +283,9 @@ end)
 
 for k, v in pairs(dropMap) do
   AddPrefabPostInit(k, function(inst)
+      if not TheWorld.ismastersim then
+        return
+      end
       for i = 1, #v do
         local adapter = inst.components.lootdropper and inst.components.lootdropper[v[i].adapter]
         if adapter then

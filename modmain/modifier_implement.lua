@@ -46,7 +46,13 @@ AddComponentPostInit("health", function(self)
   })
   ArkHookFunction(self, "OnLoad", function(next, self, data)
     next(self, data)
+    if data == nil then
+      return
+    end
     self.inst:DoTaskInTime(0, function()
+      if not self.inst:IsValid() then
+        return
+      end
       local haspenalty = data.penalty ~= nil and data.penalty > 0 and data.penalty < 1
       if self.inst.prefab == 'ling' then
         ArkLogger:Debug("Health OnLoad", "health", data.health)

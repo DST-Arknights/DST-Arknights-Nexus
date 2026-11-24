@@ -151,7 +151,7 @@ function GLOBAL.RegisterArkSkill(skill)
   skill = checkAndDefaultSkill(skill)
   TUNING[SkillsSymbol][skill.id] = skill
    -- 替换高清资源
-  if not TheNet:IsDedicated() then
+  if not TheNet:IsDedicated() and type(skill.atlas) == "string" and skill.atlas ~= "" then
     local resolveAtlas = resolvefilepath(skill.atlas)
     if not arkSkillLevelUpImages[resolveAtlas] then
       arkSkillLevelUpImages[resolveAtlas] = {}
@@ -182,14 +182,14 @@ function GLOBAL.RegisterArkSkill(skill)
         end
       end
       local upperName = string.upper(prefabName)
-      STRINGS.NAMES[upperName] = skill.name or (STRINGS.UI.ARK_SKILL.SKILL .. " " .. skill.name)
+      STRINGS.NAMES[upperName] = skill.name or (STRINGS.UI.ARK_SKILL.SKILL .. " " .. tostring(skill.id))
       -- 顶层 desc 可能是 FunctionOrValue（函数），配方描述只能使用字符串
       if type(skill.desc) == "string" then
         STRINGS.RECIPE_DESC[upperName] = skill.desc
       else
         local currentLevelStr = STRINGS.UI.ARK_SKILL.LEVEL[previousLevel] or tostring(previousLevel)
         local nextLevelStr = STRINGS.UI.ARK_SKILL.LEVEL[level] or tostring(level)
-        local desc = STRINGS.UI.ARK_SKILL.CURRENT_LEVEL .. " " .. " " .. currentLevelStr .. "\n" .. (STRINGS.UI.ARK_SKILL.NEXT_LEVEL .. " " .. nextLevelStr)
+        local desc = STRINGS.UI.ARK_SKILL.CURRENT_LEVEL .. " " .. currentLevelStr .. "\n" .. (STRINGS.UI.ARK_SKILL.NEXT_LEVEL .. " " .. nextLevelStr)
         STRINGS.RECIPE_DESC[upperName] = desc
       end
     end
@@ -219,7 +219,10 @@ function GLOBAL.RegisterArkSkill(skill)
       local can = doer.components.ark_skill:CanAddSkill(_skillId)
       if can then
         doer.components.ark_skill:AddSkill(_skillId, DEFAULT_INSTALL_LIMIT_TIME)
-        doer.components.ark_skill:GetSkill(_skillId):Unlock()
+        local added = doer.components.ark_skill:GetSkill(_skillId)
+        if added then
+          added:Unlock()
+        end
       end
     end
   end
@@ -240,10 +243,12 @@ AddClassPostConstruct("widgets/spinner", function(self)
   function self:SetSelectedIndex(index)
     SetSelectedIndex(self, index)
     local fgimage = self.fgimage
-    local atlas = fgimage.atlas
-    local texture = fgimage.texture
-    if arkSkillLevelUpImages[atlas] and arkSkillLevelUpImages[atlas][texture] then
-      fgimage:SetSize(60, 60)
+    if fgimage ~= nil then
+      local atlas = fgimage.atlas
+      local texture = fgimage.texture
+      if arkSkillLevelUpImages[atlas] and arkSkillLevelUpImages[atlas][texture] then
+        fgimage:SetSize(60, 60)
+      end
     end
   end
 end)

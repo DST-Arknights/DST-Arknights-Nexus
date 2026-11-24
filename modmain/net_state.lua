@@ -261,10 +261,23 @@ local function RegisterClassifiedPrefab(prefab_name, def_name, schemas)
       inst.OnRemoveEntity = function(inst)
         local parent = inst.entity:GetParent()
         if parent ~= nil then
-          -- 解除_ns_pending_classified
+          -- 解除对应 index 的 _ns_pending_classified，避免误删同 prefab 其它实例
           local pending = parent._ns_pending_classified
-          if pending ~= nil then
-            pending[prefab_name] = nil
+          local by_name = pending ~= nil and pending[prefab_name] or nil
+          if by_name ~= nil then
+            local idx = inst._index ~= nil and inst._index:value() or nil
+            if idx ~= nil and by_name[idx] == inst then
+              by_name[idx] = nil
+            else
+              for k, v in pairs(by_name) do
+                if v == inst then
+                  by_name[k] = nil
+                end
+              end
+            end
+            if next(by_name) == nil then
+              pending[prefab_name] = nil
+            end
           end
         end
         if inst._state ~= nil then
@@ -380,6 +393,10 @@ local function NetStateInit(self, inst, name)
       return
     end
     inner._owner_removed = true
+    if inner.attach_task ~= nil then
+      inner.attach_task:Cancel()
+      inner.attach_task = nil
+    end
     inner.log("Detach", "owner removed")
     if inner.net_state_classified ~= nil then
       self:DetachClassified()
@@ -410,6 +427,9 @@ local function NetStateInit(self, inst, name)
       -- net_state_classified 放到 inst._ns_pending_classified[state_name] 里。
       -- 这里在初始化完成后主动检查并尝试完成绑定。
       inner.inst:DoTaskInTime(0, function()
+        if inner._owner_removed or not inner.inst:IsValid() then
+          return
+        end
         local pending_classified = inner.inst._ns_pending_classified and inner.inst._ns_pending_classified[state_name] and inner.inst._ns_pending_classified[state_name][inner._index] or nil
         if pending_classified ~= nil and pending_classified:IsValid() then
           inner.log("AttachClassified", "attach from pending (classified) ", state_name)
@@ -570,7 +590,10 @@ function NetState:Attach(target)
   end
   inner.attach_task = inner.inst:DoTaskInTime(0, function()
     inner.attach_task = nil
-    if target ~= nil and not target:IsValid() then
+    if inner._owner_removed
+      or inner.net_state_classified == nil
+      or not inner.net_state_classified:IsValid()
+      or (target ~= nil and not target:IsValid()) then
       return
     end
     inner.log("Attach", "attaching classified to target task", target, inner._def_name)

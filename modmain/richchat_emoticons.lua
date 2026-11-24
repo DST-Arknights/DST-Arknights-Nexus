@@ -924,6 +924,11 @@ local function InstallScrollableChatQueue(self)
         end
     end
 
+    local function SplitPlainMultilineString(message)
+        self._richchat_measure:SetMultilineTruncatedString(message or "", 100, self.message_width, self.message_max_chars, false)
+        return GLOBAL.string.split(self._richchat_measure:GetString(), "\n")
+    end
+
     if self.chat_scroll_list ~= nil then
         local base_generate_data_fn = self.chat_scroll_list.generate_data_fn
         self.chat_scroll_list.generate_data_fn = function(current_scroll_pos)
@@ -932,7 +937,7 @@ local function InstallScrollableChatQueue(self)
                 local current_line = 1
                 local history_index = 1
 
-                while current_line < minimum_line + CHAT_SCROLL_VISUAL_SIZE do
+                while current_line <= minimum_line + CHAT_SCROLL_VISUAL_SIZE do
                     local message_data = GLOBAL.ChatHistory:GetChatMessageAtIndex(history_index)
                     if message_data == nil then
                         return false
@@ -995,25 +1000,41 @@ local function InstallScrollableChatQueue(self)
                 local message_data = GLOBAL.ChatHistory:GetChatMessageAtIndex(history_index)
 
                 if message_data then
-                    if not ContainsRichToken(message_data.message) then
-                        local fallback = base_generate_data_fn ~= nil and base_generate_data_fn(current_scroll_pos) or nil
-                        if fallback ~= nil then
-                            return fallback
+                    if ContainsRichToken(message_data.message) then
+                        local layout = GetRichLayoutForMessage(message_data)
+                        local lines = layout ~= nil and layout.lines or nil
+
+                        if lines ~= nil then
+                            for j = #lines + chatlines_to_skip, 1, -1 do
+                                local first = j == 1
+                                if i <= CHAT_SCROLL_VISUAL_SIZE + 1 then
+                                    current_chat_data[i] =
+                                    {
+                                        history_index = history_index,
+                                        type = message_data.type,
+                                        message = { _richchat_lines = { lines[j] } },
+                                        m_colour = message_data.m_colour,
+                                        sender = first and message_data.sender or nil,
+                                        s_colour = first and message_data.s_colour or nil,
+                                        icondata = first and message_data.icondata or nil,
+                                        icondatabg = first and message_data.icondatabg or nil,
+                                    }
+                                end
+                                i = i + 1
+                            end
+                        else
+                            i = i + 1
                         end
-                    end
-
-                    local layout = GetRichLayoutForMessage(message_data)
-                    local lines = layout ~= nil and layout.lines or nil
-
-                    if lines ~= nil then
-                        for j = #lines + chatlines_to_skip, 1, -1 do
+                    else
+                        local plain_lines = SplitPlainMultilineString(message_data.message)
+                        for j = #plain_lines + chatlines_to_skip, 1, -1 do
                             local first = j == 1
                             if i <= CHAT_SCROLL_VISUAL_SIZE + 1 then
                                 current_chat_data[i] =
                                 {
                                     history_index = history_index,
                                     type = message_data.type,
-                                    message = { _richchat_lines = { lines[j] } },
+                                    message = plain_lines[j],
                                     m_colour = message_data.m_colour,
                                     sender = first and message_data.sender or nil,
                                     s_colour = first and message_data.s_colour or nil,
@@ -1023,8 +1044,6 @@ local function InstallScrollableChatQueue(self)
                             end
                             i = i + 1
                         end
-                    else
-                        i = i + 1
                     end
                 else
                     i = i + 1
@@ -1095,9 +1114,11 @@ end)
 
 local _OnSay = ChatHistory.OnSay
 function ChatHistory:OnSay(guid, userid, netid, name, prefab, message, ...)
-    local sound = FindFirstEmoticonSound(message)
-    if sound ~= nil then
-        TheFrontEnd:GetSound():PlaySound(sound)
+    if not GLOBAL.TheNet:IsDedicated() and GLOBAL.TheFrontEnd ~= nil then
+        local sound = FindFirstEmoticonSound(message)
+        if sound ~= nil then
+            GLOBAL.TheFrontEnd:GetSound():PlaySound(sound)
+        end
     end
     _OnSay(self, guid, userid, netid, name, prefab, message, ...)
 end

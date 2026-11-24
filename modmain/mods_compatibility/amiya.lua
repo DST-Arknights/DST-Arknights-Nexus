@@ -18,11 +18,11 @@ end
 AddComponentPostInit("inventory", function(self)
   local _GiveItem = self.GiveItem
   function self:GiveItem(item, slot, src_pos)
-    if item.prefab == AmiyaHeCheng and not item._ark_allow_inventory and self.inst.components.ark_currency then
+    if item ~= nil and item.prefab == AmiyaHeCheng and not item._ark_allow_inventory and self.inst.components.ark_currency then
       local num = item.components.stackable and item.components.stackable:StackSize() or 1
       self.inst.components.ark_currency:AddArkCurrencyByType('ark_diamond_shd', num)
       item:Remove()
-      return
+      return true
     end
     return _GiveItem(self, item, slot, src_pos)
   end
@@ -55,7 +55,7 @@ AddComponentPostInit("builder", function(self)
   self.RemoveIngredients = function(self, ingredients, recname, discounted)
     if not self.freebuildmode and self.inst.components.ark_currency ~= nil then
       local recipe = AllRecipes[recname]
-      if recipe then
+      if recipe and recipe.character_ingredients ~= nil then
         for _, v in pairs(recipe.character_ingredients) do
           if v.type == AmiyaHeCheng then
             -- 通过原链获取背包里实际的amiya_hecheng物品数量

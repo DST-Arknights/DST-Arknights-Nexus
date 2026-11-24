@@ -153,7 +153,7 @@ local function OnModeChanged(inst, data)
 end
 
 local function ApplyHooks(sg)
-    table.insert(sg.events, EventHandler("ark_flyer_modechanged", OnModeChanged))
+    sg.events["ark_flyer_modechanged"] = EventHandler("ark_flyer_modechanged", OnModeChanged)
 
     -- run_start：飞行时保持浮空循环
     HookState(sg, "run_start",

@@ -6,7 +6,7 @@ SpDamageUtil.DefineSpType("true_damage", {
         if not ent.components.weapon then
             return 0
         end
-        local multi = ent.components.weapon.truedamagemultipliers:Get() or 1
+        local multi = (ent.components.weapon.truedamagemultipliers and ent.components.weapon.truedamagemultipliers:Get()) or 1
         local damage = ent.components.weapon.true_damage or 0
         return damage * multi
     end,
@@ -54,7 +54,9 @@ local function UpdateAttackSpeed(inst, speed)
     -- 包装器会根据当前攻速重新计算并调用底层实现，避免重复缩放。
     combat:SetAttackPeriod(combat.base_attack_period)
 
-    inst.replica.combat:SetAttackSpeed(speed)
+    if inst.replica.combat ~= nil then
+        inst.replica.combat:SetAttackSpeed(speed)
+    end
     -- 推送攻速事件
     inst:PushEvent("attackspeedchanged", { speed = speed })
 end
@@ -64,14 +66,20 @@ AddComponentPostInit("weapon", function(self)
 end)
 
 AddComponentPostInit("combat", function(self)
-  self.inst.replica.combat:SetAttackSpeed(1)
+  if self.inst.replica.combat ~= nil then
+    self.inst.replica.combat:SetAttackSpeed(1)
+  end
   -- 初始化攻击速度修改器
   self.attackspeedmodifiers = SourceModifierList(self.inst, nil, nil, UpdateAttackSpeed)
   -- Wrap SetAttackPeriod to store an unscaled base period and apply current attack speed
   local _SetAttackPeriod = self.SetAttackPeriod
   function self:SetAttackPeriod(period)
     self.base_attack_period = period
-    _SetAttackPeriod(self, period / self:GetAttackSpeed())
+    local speed = self:GetAttackSpeed()
+    if speed <= 0 then
+      speed = 1
+    end
+    _SetAttackPeriod(self, period / speed)
   end
 
   function self:SetAttackSpeed(speed)
@@ -153,7 +161,8 @@ end)
 AddStategraphPostInit("wilson", function(sg)
     ArkHookFunction(sg.states["attack"], "onenter", function(next, inst, ...)
         next(inst, ...)
-        if not inst.components.rider:IsRiding() and inst.sg.currentstate.name == "attack" then
+        local is_riding = inst.components.rider ~= nil and inst.components.rider:IsRiding()
+        if not is_riding and inst.sg.currentstate.name == "attack" then
             local attack_speed = inst.components.combat:GetAttackSpeed()
             if attack_speed ~= 1 then
                 inst.AnimState:SetDeltaTimeMultiplier(attack_speed)
@@ -172,7 +181,8 @@ end)
 AddStategraphPostInit("wilson_client", function(sg)
     ArkHookFunction(sg.states["attack"], "onenter", function(next, inst, ...)
         next(inst, ...)
-        if not inst.replica.rider:IsRiding() and inst.sg.currentstate.name == "attack" then
+        local is_riding = inst.replica.rider ~= nil and inst.replica.rider:IsRiding()
+        if not is_riding and inst.sg.currentstate.name == "attack" and inst.replica.combat ~= nil then
             local attack_speed = inst.replica.combat:GetAttackSpeed()
             if attack_speed ~= 1 then
                 inst.AnimState:SetDeltaTimeMultiplier(attack_speed)

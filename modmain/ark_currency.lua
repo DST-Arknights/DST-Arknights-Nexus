@@ -25,12 +25,18 @@ end)
 -- 使用货币
 AddAction("USE_ARK_CURRENCY", STRINGS.ACTIONS.USE_ARK_CURRENCY.GENERIC, function(act)
   local target = act.target or act.invobject
-  if target.components.ark_currency_item and act.doer.components.ark_currency then
+  if target ~= nil and act.doer ~= nil
+    and target.components.ark_currency_item ~= nil
+    and act.doer.components.ark_currency ~= nil then
     local prices = target.components.ark_currency_item:GetAllPrices()
     for _, v in pairs(prices) do
       act.doer.components.ark_currency:AddArkCurrencyByType(v.currencyType, v.value)
     end
-    target.components.stackable:Get():Remove()
+    if target.components.stackable ~= nil then
+      target.components.stackable:Get():Remove()
+    else
+      target:Remove()
+    end
     return true
   end
   return false

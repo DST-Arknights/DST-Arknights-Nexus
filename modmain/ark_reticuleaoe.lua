@@ -268,7 +268,7 @@ local function MakeTarget(name, anim, fixedorientation, colour)
     return inst
   end
 
-  return Prefab(name, fn, assets)
+  return Prefab(name, fn, overrideassets or assets)
 end
 
 --------------------------------------------------------------------------

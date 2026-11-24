@@ -23,20 +23,26 @@ AddClassPostConstruct("widgets/healthbadge", function(self)
 
     self._extra_arrow_anim = nil
     self._extra_arrow_time = GetTime()
-    self._extra_arrow_pct = self.owner.replica.health:GetPercent()
+    local init_health = self.owner ~= nil and self.owner.replica ~= nil and self.owner.replica.health or nil
+    self._extra_arrow_pct = init_health ~= nil and init_health:GetPercent() or 1
 
     self.OnUpdate = function(inst, dt)
         old_OnUpdate(inst, dt)
 
+        local health = inst.owner ~= nil and inst.owner.replica ~= nil and inst.owner.replica.health or nil
+        if health == nil then
+            return
+        end
+
         if inst.arrowdir ~= "neutral" then
             inst._extra_arrow_anim = nil
             inst._extra_arrow_time = GetTime()
-            inst._extra_arrow_pct = inst.owner.replica.health:GetPercent()
+            inst._extra_arrow_pct = health:GetPercent()
             return
         end
 
         local now = GetTime()
-        local pct = inst.owner.replica.health:GetPercent()
+        local pct = health:GetPercent()
         local delta = pct - inst._extra_arrow_pct
         local anim = DeltaToAnim(delta)
 

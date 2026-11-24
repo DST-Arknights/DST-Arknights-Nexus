@@ -7,7 +7,6 @@ end
 -- time: 时间（秒，与 TimeEvent 一致，通常用 N * FRAMES）
 -- fn: function(next, inst)，next 为该时间点原有函数（默认 noop），调用方决定是否/何时调用
 GLOBAL.PatchTimeEvent = Class(function(self, time, fn)
-  print("PatchTimeEvent", time, fn)
   assert(type(time) == "number")
   assert(type(fn) == "function")
   self.time = time

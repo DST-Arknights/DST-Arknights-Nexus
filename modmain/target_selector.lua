@@ -180,6 +180,9 @@ function MapTargetSelector:BeginSelecting(doer, okfn, cancelfn)
 end
 
 function MapTargetSelector:StopSelecting(doer)
+  if doer == nil then
+    return
+  end
   local runtime = doer._now_target_selector
   if runtime ~= nil and runtime:IsValid() then
     runtime:Remove()
@@ -224,6 +227,9 @@ end
 
 -- 停止选择（aoe 专属）：移除运行实体并清空玩家引用
 function AreaTargetSelector:StopSelecting(doer)
+  if doer == nil then
+    return
+  end
   local selector = doer._now_target_selector
   if selector then
     if selector:IsValid() then
@@ -233,7 +239,7 @@ function AreaTargetSelector:StopSelecting(doer)
   end
   doer._now_target_selector_obj = nil
   -- 若玩家还停留在选择状态，回到 idle
-  if doer.sg and doer.sg.currentstate and doer.sg.currentstate.name == "target_selector_select" then
+  if doer:IsValid() and doer.sg and doer.sg.currentstate and doer.sg.currentstate.name == "target_selector_select" then
     doer.sg:GoToState("idle")
   end
 end
@@ -576,10 +582,17 @@ AddStategraphState("wilson", State {
   end,
 })
 
+local function IsActiveAreaTargetSelector(inst)
+  local runtime = inst ~= nil and inst._now_target_selector or nil
+  return runtime ~= nil and runtime:IsValid() and runtime.prefab == "area_target_selector"
+end
+
 AddStategraphState("wilson_client", State {
   name = "target_selector_select",
   onenter = function(inst)
-    inst.components.locomotor:Stop()
+    if inst.components.locomotor ~= nil then
+      inst.components.locomotor:Stop()
+    end
     inst:PerformPreviewBufferedAction()
   end,
 })
@@ -587,7 +600,7 @@ AddStategraphState("wilson_client", State {
 local function HookWilsonSg(sg)
   local actionhandlers = sg.actionhandlers
   ArkHookFunction(actionhandlers[ACTIONS.CASTAOE], "deststate", function(next, inst, action, ...)
-    if inst._now_target_selector then
+    if IsActiveAreaTargetSelector(inst) then
       return "target_selector_select"
     end
     return next(inst, action, ...)
@@ -598,14 +611,14 @@ AddStategraphPostInit("wilson", HookWilsonSg)
 AddStategraphPostInit("wilson_client", HookWilsonSg)
 
 ArkHookFunction(ACTIONS.CASTAOE, "stroverridefn", function(next, act, ...)
-  if act.doer._now_target_selector then
+  if IsActiveAreaTargetSelector(act.doer) then
     return act.doer._now_target_selector.components.spellbook:GetSpellName()
   end
   return next(act, ...)
 end)
 
 ArkHookFunction(ACTIONS.CASTAOE, "fn", function(next, act, ...)
-  if act.doer._now_target_selector then
+  if IsActiveAreaTargetSelector(act.doer) then
     local runtime = act.doer._now_target_selector
     local selector = act.doer._now_target_selector_obj
     local act_post = act:GetActionPoint()

@@ -20,8 +20,9 @@ AddClassPostConstruct("widgets/inventorybar", function(self)
     local _Rebuild = self.Rebuild
     function self:Rebuild(...)
         _Rebuild(self, ...)
-        if self.owner.HUD.controls.arkExtendUi then
-            self.owner.HUD.controls.arkExtendUi:UpdateLayout()
+        local hud = self.owner ~= nil and self.owner.HUD or nil
+        if hud ~= nil and hud.controls ~= nil and hud.controls.arkExtendUi ~= nil then
+            hud.controls.arkExtendUi:UpdateLayout()
         end
     end
 end)

@@ -41,7 +41,7 @@ local function GetStoredValue(inst, typeName)
 end
 
 local function NotifyUI(inst)
-  if inst.HUD and inst.HUD.controls.crafttabs then
+  if inst ~= nil and inst.HUD ~= nil and inst.HUD.controls ~= nil and inst.HUD.controls.crafttabs ~= nil then
     inst.HUD.controls.crafttabs:UpdateRecipes()
   end
 end
@@ -87,7 +87,7 @@ end
 local function _hookBuilderConsume(next, self, ingredients, recname, discounted)
   if not self.freebuildmode then
     local recipe = AllRecipes[recname]
-    if recipe then
+    if recipe and recipe.character_ingredients ~= nil then
       for _, v in pairs(recipe.character_ingredients) do
         local handlers = _registry[v.type]
         if handlers then

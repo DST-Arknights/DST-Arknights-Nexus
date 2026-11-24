@@ -35,7 +35,7 @@ local function deserializeData(raw)
     end
 
     local ok, data = pcall(loader)
-    return ok and data or {}
+    return (ok and type(data) == "table") and data or {}
 end
 
 local function createManager(player)

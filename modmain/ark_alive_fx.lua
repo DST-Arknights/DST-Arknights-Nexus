@@ -15,10 +15,16 @@ end
 
 
 function GLOBAL.AddAliveFx(inst, fx)
+  if not inst or not inst:IsValid() or not fx or not fx:IsValid() then
+    return nil
+  end
   if inst.components.health and inst.components.health:IsDead() then
     return nil
   end
   local fxs = GetAliveFx(inst)
+  if fxs == nil then
+    return nil
+  end
   local symbol = Symbol("alive_fx")
   fxs[symbol] = fx
   fx.entity:SetParent(inst.entity)
@@ -42,6 +48,9 @@ function GLOBAL.GetAliveFx(inst)
 end
 
 function GLOBAL.RemoveAliveFx(inst, fxSymbol)
+  if not inst or fxSymbol == nil then
+    return
+  end
   local fxs = inst[aliveFxSymbol]
   local fx = fxs ~= nil and fxs[fxSymbol] or nil
   if fx then
