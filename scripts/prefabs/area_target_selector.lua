@@ -47,14 +47,18 @@ local function OnSelectorIdReady(inst)
 
   local id = inst._selector_id:value()
   if id ~= "" then
-    local selector = GetTargetSelector(id)
-    if selector ~= nil then
-      selector:ApplyToEntity(inst)
+    if inst._ark_applied_selector_id ~= id then
+      local selector = GetTargetSelector(id)
+      if selector ~= nil then
+        selector:ApplyToEntity(inst)
+      end
+      inst._ark_applied_selector_id = id
     end
     if ThePlayer and inst.entity:GetParent() == ThePlayer then
       ThePlayer._now_target_selector = inst
-      if ThePlayer.components.playercontroller then
-        ThePlayer.components.playercontroller:StartAOETargetingUsing(inst)
+      local pc = ThePlayer.components.playercontroller
+      if pc and (pc.reticule == nil or pc.reticule.inst ~= inst) and inst.components.reticule == nil then
+        pc:StartAOETargetingUsing(inst)
       end
     end
   end

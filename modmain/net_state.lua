@@ -328,10 +328,14 @@ end
 -------------------------------------------------------------------------------
 local stateId = 1
 local NetState = {}
--- 记录netState对象与内部变量表的映射
-local NetStateMap = setmetatable({}, {
-  __mode = "k"
-})
+local __index, __newindex
+
+-- 每个 NetState 实例通过自身元表的 _inner 保存内部状态，
+-- 避免全局弱键表在 Lua 5.1 下因 owner.replica -> state 循环而无法回收。
+local function GetInner(t)
+  local mt = getmetatable(t)
+  return mt ~= nil and mt._inner or nil
+end
 
 local function DetachClassifiedInner(inner)
   if inner == nil or inner._classified_detached then
@@ -349,15 +353,13 @@ local function DetachClassifiedInner(inner)
 end
 
 -- 实例初始化逻辑
-local function NetStateInit(self, inst, name)
+local function NetStateInit(self, inst, name, inner)
   assert(type(name) == "string",
     "[NetState] name must be a string. Use DefineNetState to define schema first.")
   local definition = _NS_DEFINITIONS[name]
   assert(definition,
     string.format("[NetState] Definition '%s' not found. Did you call DefineNetState?", name))
 
-  local inner = {}
-  NetStateMap[self] = inner
   inner.inst = inst
   inner._owner_removed = false
   inner._classified_detached = false
@@ -475,8 +477,13 @@ end
 -- 支持 NetState(inst, name) 语法创建实例
 setmetatable(NetState, {
   __call = function(cls, inst, name)
-    local self = setmetatable({}, cls)
-    NetStateInit(self, inst, name)
+    local inner = {}
+    local self = setmetatable({}, {
+      _inner = inner,
+      __index = __index,
+      __newindex = __newindex,
+    })
+    NetStateInit(self, inst, name, inner)
     return self
   end
 })
@@ -488,18 +495,18 @@ setmetatable(NetState, {
 
 --- 注册 Attach 成功回调
 function NetState:OnAttached(fn)
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   inner._on_attached = fn
 end
 
 --- 注册 Detach 回调
 function NetState:OnDetached(fn)
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   inner._on_detached = fn
 end
 
 function NetState:AttachClassified(net_state_classified, skip_attach)
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   inner._classified_detached = false
   inner.net_state_classified = net_state_classified
   net_state_classified._state = self
@@ -559,12 +566,12 @@ end
 
 --- 客户端：当 classified 实体被销毁时调用
 function NetState:DetachClassified()
-  DetachClassifiedInner(NetStateMap[self])
+  DetachClassifiedInner(GetInner(self))
 end
 
 --- 强制同步：即使字段值未变化，也让监听端触发一次该 state 的字段更新事件。
 function NetState:ForceSync()
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   if not TheWorld.ismastersim then
     inner.log("ForceSync", "ignored on non-master")
     return
@@ -591,7 +598,7 @@ end
 --- - 只有主机玩家（ThePlayer）的可见权限变更才会触发 attach/detached
 --- - nil -> player 不会对主机玩家触发 attach（除非 player == ThePlayer）
 function NetState:Attach(target)
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   if not TheWorld.ismastersim then
     inner.log("Attach", "not master sim")
     return
@@ -655,7 +662,7 @@ end
 -- @param keys string 或 string[]
 -- @param fn function(NetState)
 function NetState:Watch(keys, fn)
-  local inner = NetStateMap[self]
+  local inner = GetInner(self)
   if type(keys) == "string" then
     keys = {keys}
   end
@@ -706,11 +713,11 @@ end
 -- 元方法：支持 state.key / state.key = value 语法
 -------------------------------------------------------------------------------
 
-local function __index(t, k)
-  local inner = NetStateMap[t]
+__index = function(t, k)
+  local inner = GetInner(t)
   if inner == nil then
     -- 未初始化，返回类方法
-    return getmetatable(t)[k]
+    return NetState[k]
   end
 
   -- 1. 普通字段（normal）
@@ -741,11 +748,11 @@ local function __index(t, k)
   end
 
   -- 3. 非 schema 字段：访问类方法
-  return getmetatable(t)[k]
+  return NetState[k]
 end
 
-local function __newindex(t, k, v)
-  local inner = NetStateMap[t]
+__newindex = function(t, k, v)
+  local inner = GetInner(t)
   if inner == nil then
     -- 未初始化，直接写入实例（不应发生）
     rawset(t, k, v)

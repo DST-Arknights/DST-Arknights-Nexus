@@ -169,15 +169,21 @@ function ArkExpBar:_TickTextureScroll(dt)
     self.scrollTextureBox:SetPosition(0, -self.scrollOffset, 0)
 end
 
+function ArkExpBar:_CancelFlash()
+    self.flashAlpha = 0
+    if self.flashOverlay ~= nil then
+        self.flashOverlay:Hide()
+    end
+end
+
 -- 追赶动画主逻辑
 function ArkExpBar:_TickChaseAnimation(dt)
-    -- 等级回退时立即对齐真实状态并通知 EliteUI，同时终止可能正在进行的升级闪烁
-    if self.anim.level > self.real.level then
+    -- 等级回退或待升级目标失效（例如闪光等待升级期间 real.level 退回到 <= anim.level）时立即取消闪光并同步显示
+    if self.anim.level > self.real.level or (self.state == "flashing" and self.anim.level >= self.real.level) then
+        self:_CancelFlash()
         self.anim.level = self.real.level
         self.anim.exp = self.real.exp
         self.state = "idle"
-        self.flashAlpha = 0
-        self.flashOverlay:Hide()
         self:_NotifyEliteUI()
         self:_RefreshVisuals()
         return
@@ -325,6 +331,7 @@ function ArkExpBar:SetRealData(elite, level, exp, force)
 
     -- 首次加载: 直接同步到真实数据，跳过动画 (或强制更新)
     if force then
+        self:_CancelFlash()
         self.anim.elite = elite
         self.anim.level = level
         self.anim.exp = exp
@@ -332,6 +339,7 @@ function ArkExpBar:SetRealData(elite, level, exp, force)
         self:_NotifyEliteUI()
     elseif eliteChanged then
         -- 精英化变更时，从新阶段的 1 级 0 经验开始追赶
+        self:_CancelFlash()
         self.anim.elite = elite
         self.anim.level = 1
         self.anim.exp = 0
