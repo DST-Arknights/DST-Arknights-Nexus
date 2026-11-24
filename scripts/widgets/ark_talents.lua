@@ -93,4 +93,12 @@ function ArkTalents:GetSize()
   return self.width, self.height
 end
 
+function ArkTalents:Kill()
+  if self.updateLayoutTask then
+    self.updateLayoutTask:Cancel()
+    self.updateLayoutTask = nil
+  end
+  ArkTalents._base.Kill(self)
+end
+
 return ArkTalents

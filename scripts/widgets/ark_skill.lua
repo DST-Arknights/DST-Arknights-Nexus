@@ -258,14 +258,24 @@ function ArkSkill:CreateSkillDescWidget()
 end
 
 function ArkSkill:SetEnergyProgress(current)
-  local total = self.levelConfig.activationEnergy
-  self.statusText:SetString(string.format("%d/%d", math.floor(math.min(current, total - 1)), total))
+  local total = self.levelConfig.activationEnergy or 0
+  if total <= 0 then
+    self.statusText:SetString("")
+    self.chargeShadow:SetScale(1, 0)
+    return 0
+  end
+  self.statusText:SetString(string.format("%d/%d", math.floor(math.min(current, math.max(0, total - 1))), total))
   self.chargeShadow:SetScale(1, CaseShadowScale(current / total))
   return total - current
 end
 
 function ArkSkill:SetBulletCount(bulletCount)
-  local total = self.levelConfig.bulletCount
+  local total = self.levelConfig.bulletCount or 0
+  if total <= 0 then
+    self.statusText:SetString("")
+    self.buffShadow:SetScale(1, 0)
+    return
+  end
   self.statusText:SetString(string.format("%d/%d", bulletCount, total))
   self.buffShadow:SetScale(1, CaseShadowScale(bulletCount / total))
 end
@@ -279,7 +289,11 @@ function ArkSkill:StopTimeEnergy()
 end
 
 function ArkSkill:SetBuffProgress(current)
-  local total = self.levelConfig.buffDuration
+  local total = self.levelConfig.buffDuration or 0
+  if total <= 0 then
+    self.buffShadow:SetScale(1, 0)
+    return 0
+  end
   self.buffShadow:SetScale(1, 1 - CaseShadowScale(current / total))
   return total - current
 end

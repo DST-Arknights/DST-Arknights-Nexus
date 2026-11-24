@@ -137,7 +137,7 @@ function ArkSkillDesc:RefreshConfig(descConfig)
     tags = {
       {
         bg = { atlas = "images/ark_skill.xml", tex = "skill_desc_bg4.tex" },
-        text = STRINGS.UI.ARK_SKILL.EMIT_TYPE.PASSIVE,
+        text = STRINGS.UI.ARK_SKILL.ACTIVATION_MODE.PASSIVE,
       },
     }
   else
@@ -183,7 +183,8 @@ function ArkSkillDesc:RefreshConfig(descConfig)
   end
   local desc = descConfig.locked and descConfig.lockedDesc or levelDesc
   if desc then
-    desc = FunctionOrValue(desc, self.owner.replica.ark_skill:GetSkill(self.id))
+    local skillReplica = self.owner ~= nil and self.owner.replica ~= nil and self.owner.replica.ark_skill or nil
+    desc = FunctionOrValue(desc, skillReplica and skillReplica:GetSkill(self.id) or nil)
     local descText = self:AddChild(ArkSkillDescText(desc, self.size[1] - PADDING * 2))
     local _, descTextSizeH = descText:GetSize()
     descText:SetPosition(0, topOffset, 0)
@@ -292,11 +293,11 @@ function ArkSkillDesc:RefreshHotKey()
   if self.hotKeyText == nil then
     return
   end
-  local replica = self.owner.replica.ark_skill
+  local replica = self.owner ~= nil and self.owner.replica ~= nil and self.owner.replica.ark_skill or nil
   local hotkey = replica and replica:GetHotkey(self.id)
   local hotKeyString = nil
   if hotkey ~= nil then
-    hotKeyString = STRINGS.UI.CONTROLSSCREEN.INPUTS[1][hotkey]
+    hotKeyString = (STRINGS.UI.CONTROLSSCREEN.INPUTS[1] and STRINGS.UI.CONTROLSSCREEN.INPUTS[1][hotkey]) or tostring(hotkey)
   else
     hotKeyString = STRINGS.UI.ARK_SKILL.NONE
   end

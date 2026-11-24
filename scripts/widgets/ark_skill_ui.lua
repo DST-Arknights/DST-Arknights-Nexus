@@ -21,7 +21,7 @@ end)
 function ArkSkillUi:SetUpExpBar() 
   local expBar = self:AddChild(ArkExpBar(self.owner))
   expBar:SetPosition(80, -110, 0)
-  local skillsSizeX = skills:GetSize()
+  local skillsSizeX = self.skills:GetSize()
   expBar:SetSize(skillsSizeX)
   self.expBar = expBar
 end

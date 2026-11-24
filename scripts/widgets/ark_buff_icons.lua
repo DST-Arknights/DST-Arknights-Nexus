@@ -154,25 +154,35 @@ function ArkBuffIcon:SetHoverContent(title, desc)
 end
 
 function ArkBuffIcon:SetTexture(atlas, tex)
+  if atlas == nil or atlas == "" or tex == nil or tex == "" then
+    return
+  end
+  if self.currentAtlas == atlas and self.currentTex == tex then
+    return
+  end
+  self.currentAtlas = atlas
+  self.currentTex = tex
   self.iconImage:SetTexture(atlas, tex)
   self.iconImage:SetSize(self.size)
 end
 
 function ArkBuffIcon:SetStacks(stacks)
+  if self.currentStacks == stacks then
+    return
+  end
+  -- 检测stack变化：如果进入新的stack，停止闪烁
+  if self.currentStacks ~= nil and self.isBlinking then
+    self:StopBlink()
+  end
+  self.currentStacks = stacks
   self.stacksText:SetString(tostring(stacks))
-  
+
   -- Stack=1时隐藏，大于1才显示
   if stacks == 1 then
     self.stacksBg:Hide()
   else
     self.stacksBg:Show()
   end
-  
-  -- 检测stack变化：如果进入新的stack，停止闪烁
-  if self.currentStacks ~= stacks and self.isBlinking then
-    self:StopBlink()
-  end
-  self.currentStacks = stacks
 end
 
 function ArkBuffIcon:SetTotalTime(totalTime)
@@ -404,7 +414,7 @@ function ArkBuffIcons:_UpdateGroupDisplay(groupKey)
   if displayBuff then
     group.icon:SetStacks(stacks)
     local displayState = displayBuff.replica.ark_buff_icon.state
-    -- group.icon:SetTexture(displayState.atlas, displayState.tex)
+    group.icon:SetTexture(displayState.atlas, displayState.tex)
     group.icon:SetTotalTime(displayState.totalTime)
     group.icon:SetRemainingTime(displayRemainingTime)
     group.icon:SetHoverContent(displayState.title, displayState.desc)

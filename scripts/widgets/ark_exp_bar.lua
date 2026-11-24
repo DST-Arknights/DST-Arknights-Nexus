@@ -173,7 +173,14 @@ end
 function ArkExpBar:_TickChaseAnimation(dt)
     if self.state == "flashing" then return end
 
-
+    -- 等级回退时直接对齐真实状态，避免在旧等级误追赶
+    if self.anim.level > self.real.level then
+        self.anim.level = self.real.level
+        self.anim.exp = self.real.exp
+        self.state = "idle"
+        self:_RefreshVisuals()
+        return
+    end
 
     -- 目标: 需升级则追到满，否则追到真实经验
     local needLevelUp = self.anim.level < self.real.level

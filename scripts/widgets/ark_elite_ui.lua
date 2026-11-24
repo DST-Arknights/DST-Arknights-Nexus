@@ -126,13 +126,13 @@ end)
 
 function EliteUI:GetEliteHoverText(elite)
   local hoverStrings = STRINGS.UI.ARK_ELITE.HOVER.ELITE
-  return hoverStrings[elite]
+  return hoverStrings[elite] or ""
 end
 
 function EliteUI:RefreshHoverTips()
   self.potentialHoverTip:SetText(string.format(STRINGS.UI.ARK_ELITE.HOVER.POTENTIAL, self.currentPotential or 0))
   self.eliteHoverTip:SetText(self:GetEliteHoverText(self.currentElite))
-  self.levelHoverTip:SetText(string.format(STRINGS.UI.ARK_ELITE.HOVER.LEVEL, self.currentLevel))
+  self.levelHoverTip:SetText(string.format(STRINGS.UI.ARK_ELITE.HOVER.LEVEL, self.currentLevel or 0))
 end
 
 function EliteUI:Blink(widget)
@@ -158,22 +158,24 @@ function EliteUI:Kill()
     self.initTask = nil
   end
   for widget, _ in pairs(self.blinkTasks) do
-    widget:CancelTintTo(true)
+    widget:CancelTintTo()
   end
   self.blinkTasks = {}
   EliteUI._base.Kill(self)
 end
 
 function EliteUI:SetElite(elite)
+  elite = math.max(1, tonumber(elite) or 1)
   if self.currentElite ~= elite then
     self.currentElite = elite
-    self.eliteWidget.eliteImg:SetTexture("images/ark_item_ui.xml", "elite_" .. elite - 1 .. "_small.tex")
+    self.eliteWidget.eliteImg:SetTexture("images/ark_item_ui.xml", "elite_" .. (elite - 1) .. "_small.tex")
     self:RefreshHoverTips()
     self:Blink(self.eliteWidget)
   end
 end
 
 function EliteUI:SetLevel(level)
+  if level == nil then return end
   if self.currentLevel ~= level then
     self.currentLevel = level
     -- 获取 UIAnim 中的 Text 子组件
@@ -187,9 +189,10 @@ function EliteUI:SetLevel(level)
 end
 
 function EliteUI:SetPotential(potential)
+  potential = math.max(1, tonumber(potential) or 1)
   if self.currentPotential ~= potential then
     self.currentPotential = potential
-    self.potentialWidget.potentialImg:SetTexture("images/ark_item_ui.xml", "potential_" .. potential - 1 .. "_small.tex")
+    self.potentialWidget.potentialImg:SetTexture("images/ark_item_ui.xml", "potential_" .. (potential - 1) .. "_small.tex")
     self:RefreshHoverTips()
     self:Blink(self.potentialWidget)
   end
