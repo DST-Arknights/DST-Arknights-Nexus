@@ -51,8 +51,11 @@ local function OnSelectorIdReady(inst)
     if selector ~= nil then
       selector:ApplyToEntity(inst)
     end
-    if ThePlayer and inst.entity:GetParent() == ThePlayer and ThePlayer.components.playercontroller then
-      ThePlayer.components.playercontroller:StartAOETargetingUsing(inst)
+    if ThePlayer and inst.entity:GetParent() == ThePlayer then
+      ThePlayer._now_target_selector = inst
+      if ThePlayer.components.playercontroller then
+        ThePlayer.components.playercontroller:StartAOETargetingUsing(inst)
+      end
     end
   end
 end
@@ -114,7 +117,12 @@ local function fn()
   end
 
   inst:AddComponent("aoespell")
-  inst:ListenForEvent("onremove", RefreshLocalReticule)
+  inst:ListenForEvent("onremove", function(inst)
+    if ThePlayer and ThePlayer._now_target_selector == inst then
+      ThePlayer._now_target_selector = nil
+    end
+    RefreshLocalReticule(inst)
+  end)
 
   inst.entity:SetPristine()
 
@@ -130,6 +138,9 @@ local function fn()
       inst._ark_target_confirming = nil
       local res = next(self, ...)
       if not confirming then
+        if ThePlayer and ThePlayer._now_target_selector == inst then
+          ThePlayer._now_target_selector = nil
+        end
         inst:DoTaskInTime(2 * FRAMES, function()
           if inst:IsValid() then
             SendModRPCToServer(GetModRPC("arkTargetSelector", "Cancel"), inst.GUID)

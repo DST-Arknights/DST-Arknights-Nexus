@@ -171,16 +171,19 @@ end
 
 -- 追赶动画主逻辑
 function ArkExpBar:_TickChaseAnimation(dt)
-    if self.state == "flashing" then return end
-
-    -- 等级回退时直接对齐真实状态，避免在旧等级误追赶
+    -- 等级回退时立即对齐真实状态并通知 EliteUI，同时终止可能正在进行的升级闪烁
     if self.anim.level > self.real.level then
         self.anim.level = self.real.level
         self.anim.exp = self.real.exp
         self.state = "idle"
+        self.flashAlpha = 0
+        self.flashOverlay:Hide()
+        self:_NotifyEliteUI()
         self:_RefreshVisuals()
         return
     end
+
+    if self.state == "flashing" then return end
 
     -- 目标: 需升级则追到满，否则追到真实经验
     local needLevelUp = self.anim.level < self.real.level

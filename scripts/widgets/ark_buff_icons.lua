@@ -255,6 +255,7 @@ local ArkBuffIcons = Class(Widget, function(self, owner)
   -- 客户端倒计时追踪
   -- buffClientTimers[buffInst] = { serverRemaining, clientStartTick }
   self.buffClientTimers = {}
+  self.buffGroupByInst = {}
   self.gap = 10
   self.owner:StartUpdatingComponent(self)
 end)
@@ -294,6 +295,7 @@ function ArkBuffIcons:AddBuff(buffInst)
   
   -- 将buff实例加入分组
   table.insert(group.insts, buffInst)
+  self.buffGroupByInst[buffInst] = groupKey
   
   -- 初始化客户端倒计时
   self:_InitializeBuffTimer(buffInst)
@@ -308,6 +310,7 @@ end
 function ArkBuffIcons:RemoveBuff(buffInst)
   -- 清理客户端倒计时记录
   self.buffClientTimers[buffInst] = nil
+  self.buffGroupByInst[buffInst] = nil
 
   -- 遍历所有分组，移除该buff实例的所有重复引用
   local foundAny = false
@@ -377,8 +380,14 @@ function ArkBuffIcons:_InitializeBuffTimer(buffInst)
 end
 
 function ArkBuffIcons:UpdateBuff(buffInst)
-  -- 当服务端同步buff状态时，重新初始化客户端倒计时
   local groupKey = GetGroupKey(buffInst.replica.ark_buff_icon.state)
+  local oldGroupKey = self.buffGroupByInst[buffInst]
+  if oldGroupKey ~= nil and oldGroupKey ~= groupKey then
+    self:RemoveBuff(buffInst)
+    self:AddBuff(buffInst)
+    return
+  end
+  -- 当服务端同步buff状态时，重新初始化客户端倒计时
   self:_InitializeBuffTimer(buffInst)
   self:_UpdateGroupDisplay(groupKey)
 end

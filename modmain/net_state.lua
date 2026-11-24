@@ -332,6 +332,22 @@ local NetState = {}
 local NetStateMap = setmetatable({}, {
   __mode = "k"
 })
+
+local function DetachClassifiedInner(inner)
+  if inner == nil or inner._classified_detached then
+    return
+  end
+  inner._classified_detached = true
+  inner.log("DetachClassified")
+  if inner.net_state_classified ~= nil then
+    inner.net_state_classified._state = nil
+  end
+  inner._force_var = nil
+  inner.net_state_classified = nil
+  inner._classified_vars = nil
+  NotifyDetached(inner, "classified_detached")
+end
+
 -- 实例初始化逻辑
 local function NetStateInit(self, inst, name)
   assert(type(name) == "string",
@@ -398,11 +414,27 @@ local function NetStateInit(self, inst, name)
       inner.attach_task = nil
     end
     inner.log("Detach", "owner removed")
+    local states_by_name = inner.inst._ns_state_by_name
+    local states = states_by_name ~= nil and states_by_name[state_name] or nil
+    if states ~= nil then
+      states[inner._index] = nil
+      if next(states) == nil then
+        states_by_name[state_name] = nil
+      end
+      if next(states_by_name) == nil then
+        inner.inst._ns_state_by_name = nil
+      end
+    end
     if inner.net_state_classified ~= nil then
-      self:DetachClassified()
+      DetachClassifiedInner(inner)
     else
       NotifyDetached(inner, "owner_removed")
     end
+    inner._pending_classified_listeners = nil
+    inner._classified_cache = nil
+    inner._on_attached = nil
+    inner._on_detached = nil
+    inner.attach_target = nil
   end)
 
   if not next(inner.classified_schemas) then
@@ -527,16 +559,7 @@ end
 
 --- 客户端：当 classified 实体被销毁时调用
 function NetState:DetachClassified()
-  local inner = NetStateMap[self]
-  if inner._classified_detached then
-    return
-  end
-  inner._classified_detached = true
-  inner.log("DetachClassified")
-  inner._force_var = nil
-  inner.net_state_classified = nil
-  inner._classified_vars = nil
-  NotifyDetached(inner, "classified_detached")
+  DetachClassifiedInner(NetStateMap[self])
 end
 
 --- 强制同步：即使字段值未变化，也让监听端触发一次该 state 的字段更新事件。

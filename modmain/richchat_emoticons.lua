@@ -798,15 +798,16 @@ local function InstallChatLine(self, chat_font)
     end
 
     function self:SetChatData(type, alpha, message, m_colour, sender, s_colour, icondata, icondatabg)
-        base_set_chat_data(self, type, alpha, "", m_colour, sender, s_colour, icondata, icondatabg)
-
-        if alpha <= 0 then
+        if type == GLOBAL.ChatTypes.SkinAnnouncement then
             self._richchat_root:Hide()
             ClearRichNodes(self)
+            base_set_chat_data(self, type, alpha, message, m_colour, sender, s_colour, icondata, icondatabg)
             return
         end
 
-        if type == GLOBAL.ChatTypes.SkinAnnouncement then
+        base_set_chat_data(self, type, alpha, "", m_colour, sender, s_colour, icondata, icondatabg)
+
+        if alpha <= 0 then
             self._richchat_root:Hide()
             ClearRichNodes(self)
             return

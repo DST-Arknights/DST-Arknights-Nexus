@@ -821,13 +821,14 @@ function SingleSkill:AddEnergyProgress(value)
   if data.activationStacks >= lvl.maxActivationStacks then
     return 0
   end
+  local activationEnergy = lvl.activationEnergy or 0
+  if activationEnergy <= 0 then
+    data.tickEnergy = false
+    return 0
+  end
   local oldEnergyProgress = data.energyProgress
   local oldActivationStacks = data.activationStacks
   data.energyProgress = data.energyProgress + value
-  local activationEnergy = lvl.activationEnergy or 0
-  if activationEnergy <= 0 then
-    return 0
-  end
   while data.energyProgress >= activationEnergy do
     data.energyProgress = data.energyProgress - activationEnergy
     data.activationStacks = data.activationStacks + 1

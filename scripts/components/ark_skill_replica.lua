@@ -433,8 +433,8 @@ function ArkSkillReplica:SetHotkey(id, hotkey)
   if manager == nil then return end
   local name = getHotkeyName(self.inst, id)
   local config = self:GetResolvedConfigById(id)
-  local defaultHotkey = config and config.hotkey or hotkey
-  -- 先注册 handler（如果尚未注册），保留默认按键以便还原
+  local defaultHotkey = config and config.hotkey or nil
+  -- 先注册 handler（如果尚未注册），保留默认按键（含 nil 未绑定）以便还原
   manager:Register(name, function()
     self:UseSkill(id)
   end, defaultHotkey)

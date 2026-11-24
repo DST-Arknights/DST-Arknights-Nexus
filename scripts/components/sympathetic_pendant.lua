@@ -558,6 +558,7 @@ function SympatheticPendant:OnRemoveEntity()
   self:StopNearTask()
   self:StopEvaluateEmotion()
   self:UnregisterCombatEvents()
+  self:RemoveAllOwnerBuffs()
   self:RemoveLight()
   for _, player in ipairs(self.close_players) do
     self:RemoveAllSharedBuffs(player)
