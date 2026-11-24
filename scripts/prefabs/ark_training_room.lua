@@ -1,5 +1,3 @@
-local common = require("ark_common")
-
 local assets = {Asset("ANIM", "anim/ark_training_room.zip"),
   Asset("ATLAS", "images/ark_training_room.xml"),
   Asset("ATLAS", "images/map_icons/ark_training_room.xml"),
@@ -37,7 +35,7 @@ local function fn()
 
   inst.components.prototyper.trees = TUNING.PROTOTYPER_TREES.ARK_TRAINING_ROOM_ONE
   inst.components.prototyper.onactivate = function(inst, doer, recipe)
-    if recipe.manufacturedfn then
+    if recipe ~= nil and recipe.manufacturedfn then
       recipe.manufacturedfn(inst, doer)
       return
     end
@@ -47,8 +45,10 @@ local function fn()
   inst.components.workable:SetOnFinishCallback(function(inst, worker)
     inst.components.lootdropper:DropLoot()
     local fx = SpawnPrefab("collapse_small")
-    fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    fx:SetMaterial("wood")
+    if fx ~= nil then
+      fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
+      fx:SetMaterial("wood")
+    end
     inst:Remove()
   end)
 

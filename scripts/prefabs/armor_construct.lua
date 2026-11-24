@@ -119,6 +119,9 @@ local function OnTakeDamage(inst, damage_amount)
 end
 
 local function OnArmorConditionChange(inst, data)
+  if data == nil or data.percent == nil then
+    return
+  end
   if data.percent <= 0 then
     inst.components.armor:SetAbsorption(0)
   else
@@ -193,8 +196,8 @@ local function fn()
     inst._exchange_pause_until = GetTime() + ARMOR_CONSTRUCT.EXCHANGE_PAUSE_AFTER_DAMAGE
   end
   inst._OnMinHealth = function(owner)
-    local health = owner.components.health
-    if health.currenthealth ~= ARMOR_CONSTRUCT.MIN_HEALTH then
+    local health = owner ~= nil and owner.components.health or nil
+    if health == nil or health.currenthealth ~= ARMOR_CONSTRUCT.MIN_HEALTH then
       return false
     end
 

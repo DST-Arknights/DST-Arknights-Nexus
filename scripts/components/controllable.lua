@@ -104,7 +104,7 @@ function Controllable:_EnterControlled(key, duration)
         self.inst.components.locomotor:Stop()
     end
 
-    if self.inst.sg ~= nil then
+    if self.inst.sg ~= nil and self.inst.sg:HasState("idle") then
         self.inst.sg:GoToState("idle")
     end
 

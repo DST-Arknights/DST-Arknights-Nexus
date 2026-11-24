@@ -18,6 +18,10 @@ local function onoverflowExp(self, value)
   self.inst.replica.ark_elite.state.overflowExp = value
 end
 
+local function onpotential(self, value)
+  self.inst.replica.ark_elite.state.potential = value
+end
+
 local MAX_OVERFLOW_EXP = 2000000
 local HEALTH_BONUS_MODIFIER_KEY = "ark_elite_health_bonus"
 local DAMAGE_BONUS_MODIFIER_KEY = "ark_elite_damage_bonus"
@@ -67,7 +71,8 @@ end, nil, {
   elite = onelite,
   level = onlevel,
   currentExp = oncurrentExp,
-  overflowExp = onoverflowExp
+  overflowExp = onoverflowExp,
+  potential = onpotential,
 })
 ----------------------------------------------------------
 -- 内部工具函数
@@ -248,9 +253,10 @@ function ArkElite:SetElite(elite)
 
   ArkLogger:Debug("ark_elite elite up", self.inst, self.elite, self.level)
   if self.inst.components.builder then
-    if self.elite == 2 then
+    if self.elite >= 2 then
       self.inst.components.builder:UnlockRecipesForTech(TECH.ARK_ELITE_ONE)
-    elseif self.elite == 3 then
+    end
+    if self.elite >= 3 then
       self.inst.components.builder:UnlockRecipesForTech(TECH.ARK_ELITE_TWO)
     end
   end

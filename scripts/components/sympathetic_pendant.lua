@@ -90,7 +90,7 @@ local SympatheticPendant = Class(function(self, inst)
       label = "dead_teammate",
       enter_condition = function()
         for _, v in ipairs(AllPlayers) do
-          if v ~= inst and v.components.health:IsDead() then
+          if v ~= inst and v:IsValid() and v.components.health ~= nil and v.components.health:IsDead() then
             return true
           end
         end
@@ -118,7 +118,9 @@ local SympatheticPendant = Class(function(self, inst)
           return true
         end
         for _, player in ipairs(self.close_players) do
-          if player.components.health.currenthealth < 30 then
+          if player:IsValid() and player.components.health ~= nil
+            and not player.components.health:IsDead()
+            and player.components.health.currenthealth < 30 then
             return true
           end
         end
@@ -555,12 +557,16 @@ end
 function SympatheticPendant:OnRemoveEntity()
   self:StopNearTask()
   self:StopEvaluateEmotion()
+  self:UnregisterCombatEvents()
   self:RemoveLight()
   for _, player in ipairs(self.close_players) do
     self:RemoveAllSharedBuffs(player)
     self:RemoveFriendBuff(player)
   end
+  self.close_players = {}
 end
+
+SympatheticPendant.OnRemoveFromEntity = SympatheticPendant.OnRemoveEntity
 
 function SympatheticPendant:OnSave()
   local data = {}

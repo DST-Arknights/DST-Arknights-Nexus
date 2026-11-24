@@ -60,8 +60,14 @@ function ArkCurrency:OnSave()
 end
 
 function ArkCurrency:OnLoad(data)
-  local save = data.currency or TheWorld.components.ark_currency_data:GetPlayerCurrency(self.inst.userid)
-  self.inst.replica.ark_currency:SetArkCurrency(save)
+  local saved = data ~= nil and data.currency or nil
+  if saved == nil and TheWorld ~= nil and TheWorld.components.ark_currency_data ~= nil
+    and self.inst.userid ~= nil and self.inst.userid ~= "" then
+    saved = TheWorld.components.ark_currency_data:GetPlayerCurrency(self.inst.userid)
+  end
+  if saved ~= nil then
+    self.inst.replica.ark_currency:SetArkCurrency(saved)
+  end
 end
 function ArkCurrency:GetArkCurrency()
   return self.inst.replica.ark_currency:GetArkCurrency()
@@ -144,7 +150,10 @@ function ArkCurrency:AddArkHggShd(value)
 end
 
 function ArkCurrency:OnRemoveFromEntity()
-  TheWorld.components.ark_currency_data:SetPlayerCurrency(self.inst.userid, self.inst.replica.ark_currency:GetArkCurrency())
+  if TheWorld ~= nil and TheWorld.components.ark_currency_data ~= nil
+    and self.inst.userid ~= nil and self.inst.userid ~= "" then
+    TheWorld.components.ark_currency_data:SetPlayerCurrency(self.inst.userid, self.inst.replica.ark_currency:GetArkCurrency())
+  end
 end
 
 return ArkCurrency

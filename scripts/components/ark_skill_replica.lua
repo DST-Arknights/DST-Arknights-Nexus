@@ -432,10 +432,12 @@ function ArkSkillReplica:SetHotkey(id, hotkey)
   local manager = GetHotKeyManager(self.inst)
   if manager == nil then return end
   local name = getHotkeyName(self.inst, id)
-  -- 先注册 handler（如果尚未注册）
+  local config = self:GetResolvedConfigById(id)
+  local defaultHotkey = config and config.hotkey or hotkey
+  -- 先注册 handler（如果尚未注册），保留默认按键以便还原
   manager:Register(name, function()
     self:UseSkill(id)
-  end, hotkey)
+  end, defaultHotkey)
   -- 持久化用户设置的新按键值
   manager:SetHotkey(name, hotkey)
 end
@@ -454,6 +456,9 @@ function ArkSkillReplica:TryActivateSkill(id)
   if self.inst.components.ark_skill then
     -- 主机端：有选择器走 TrySelect（启动选择器），无选择器走 TryActivate（直接激活）
     local skill = self.inst.components.ark_skill:GetSkill(id)
+    if skill == nil then
+      return false
+    end
     if hasTargeting then
       skill:TrySelect({ target = target, force = force })
     else
@@ -465,7 +470,7 @@ function ArkSkillReplica:TryActivateSkill(id)
       SendModRPCToServer(GetModRPC("arkSkill", "ManualSelectSkill"), id, target, force)
     else
       local targetPos = TheInput:GetWorldPosition()
-      local serializedPos = string.format("%.2f,%.2f,%.2f", targetPos.x, targetPos.y, targetPos.z)
+      local serializedPos = targetPos and string.format("%.2f,%.2f,%.2f", targetPos.x, targetPos.y, targetPos.z) or ""
       SendModRPCToServer(GetModRPC("arkSkill", "ManualActivateSkill"), id, target, serializedPos, force)
     end
   end
@@ -487,6 +492,10 @@ function ArkSkillReplica:RecastSkill(id)
 
   if self.inst.components.ark_skill then
     -- 主机端：如果有选择器，不传 targetPos
+    local skill = self.inst.components.ark_skill:GetSkill(id)
+    if skill == nil then
+      return false
+    end
     local params = {
       target = target,
       force = force,
@@ -494,7 +503,7 @@ function ArkSkillReplica:RecastSkill(id)
     if not hasTargeting then
       params.targetPos = TheInput:GetWorldPosition()
     end
-    self.inst.components.ark_skill:GetSkill(id):Recast(params)
+    skill:Recast(params)
   else
     -- 客机端：如果有选择器，不传 targetPos
     local targetPos = hasTargeting and nil or TheInput:GetWorldPosition()
@@ -546,7 +555,10 @@ end
 
 function ArkSkillReplica:CancelSkill(id)
   if self.inst.components.ark_skill then
-    self.inst.components.ark_skill:GetSkill(id):Cancel()
+    local skill = self.inst.components.ark_skill:GetSkill(id)
+    if skill ~= nil then
+      skill:Cancel()
+    end
   else
     SendModRPCToServer(GetModRPC("arkSkill", "ManualCancelSkill"), id)
   end

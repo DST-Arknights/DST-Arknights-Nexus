@@ -64,10 +64,12 @@ function Enhanceable:Enhance(obj, doer)
     fill_stage(old, self.stage)
     self.on_stage_apply_fn(self.inst, self.stage, old)
   end
-  if obj.components.stackable then
-    obj.components.stackable:Get(1):Remove()
-  else
-    obj:Remove()
+  if obj ~= nil and obj:IsValid() then
+    if obj.components.stackable then
+      obj.components.stackable:Get(1):Remove()
+    else
+      obj:Remove()
+    end
   end
   return true
 end

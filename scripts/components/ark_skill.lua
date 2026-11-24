@@ -824,8 +824,12 @@ function SingleSkill:AddEnergyProgress(value)
   local oldEnergyProgress = data.energyProgress
   local oldActivationStacks = data.activationStacks
   data.energyProgress = data.energyProgress + value
-  while data.energyProgress >= lvl.activationEnergy do
-    data.energyProgress = data.energyProgress - lvl.activationEnergy
+  local activationEnergy = lvl.activationEnergy or 0
+  if activationEnergy <= 0 then
+    return 0
+  end
+  while data.energyProgress >= activationEnergy do
+    data.energyProgress = data.energyProgress - activationEnergy
     data.activationStacks = data.activationStacks + 1
     -- 每次可激活次数 +1 时触发
     self:_Emit("ark_skill_activate_ready", {

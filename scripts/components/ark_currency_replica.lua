@@ -12,6 +12,12 @@ local ArkCurrency = Class(function(self, inst)
   end
   if TheWorld.ismastersim then
     self.inst:DoTaskInTime(0, function()
+      if not self.inst:IsValid() or TheWorld == nil or TheWorld.components.ark_currency_data == nil then
+        return
+      end
+      if self.inst.userid == nil or self.inst.userid == "" then
+        return
+      end
       local wordData = TheWorld.components.ark_currency_data:GetPlayerCurrency(self.inst.userid)
       if wordData then
         self:SetArkCurrency(wordData)
@@ -40,7 +46,8 @@ end
 
 function ArkCurrency:SetArkCurrencyByType(currencyType, value)
   self.state[currencyType] = value
-  if TheWorld.ismastersim then
+  if TheWorld.ismastersim and TheWorld.components.ark_currency_data ~= nil
+    and self.inst.userid ~= nil and self.inst.userid ~= "" then
     TheWorld.components.ark_currency_data:SetPlayerCurrency(self.inst.userid, self:GetArkCurrency())
   end
 end

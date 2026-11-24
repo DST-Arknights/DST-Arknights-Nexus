@@ -99,7 +99,7 @@ end
 
 local function GetWorkMultiplier(inst, worker)
     -- Boss attacks and their projectiles use the same workable path as hammers.
-    return worker:HasTag("player") and 1 or 0
+    return worker ~= nil and worker:HasTag("player") and 1 or 0
 end
 
 local function fn()

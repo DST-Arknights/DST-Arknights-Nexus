@@ -10,6 +10,9 @@ local ArkCurrencyData = Class(function(self)
 end)
 
 function ArkCurrencyData:GetPlayerCurrency(userid)
+  if userid == nil or userid == "" then
+    return utils.cloneTable(self.defaultUserCurrencyData)
+  end
   if not self.currency[userid] then
     self.currency[userid] = utils.cloneTable(self.defaultUserCurrencyData)
   end
@@ -17,6 +20,9 @@ function ArkCurrencyData:GetPlayerCurrency(userid)
 end
 
 function ArkCurrencyData:SetPlayerCurrency(userid, currency)
+  if userid == nil or userid == "" or currency == nil then
+    return
+  end
   self.currency[userid] = currency
 end
 
