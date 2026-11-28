@@ -66,9 +66,7 @@ AddComponentPostInit("weapon", function(self)
 end)
 
 AddComponentPostInit("combat", function(self)
-  if self.inst.replica.combat ~= nil then
-    self.inst.replica.combat:SetAttackSpeed(1)
-  end
+  self.inst.replica.combat:SetAttackSpeed(1)
   -- 初始化攻击速度修改器
   self.attackspeedmodifiers = SourceModifierList(self.inst, nil, nil, UpdateAttackSpeed)
   -- Wrap SetAttackPeriod to store an unscaled base period and apply current attack speed

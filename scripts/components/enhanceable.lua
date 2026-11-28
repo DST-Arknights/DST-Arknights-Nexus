@@ -44,6 +44,7 @@ function Enhanceable:SetCanEnhanceFn(fn)
 end
 
 function Enhanceable:CanEnhance(obj, doer)
+  if obj == nil or not obj:IsValid() then return false end
   if not self.can_enhance_fn then return true end
   return self.can_enhance_fn(self.inst, obj, doer, self.stage)
 end
@@ -52,6 +53,9 @@ function Enhanceable:Enhance(obj, doer)
   local can, reason = self:CanEnhance(obj, doer)
   if not can then
     return false, reason
+  end
+  if not obj:IsValid() then
+    return false
   end
   local old = shallowcopy(self.stage)
   if self.on_enhance_fn then
@@ -64,7 +68,8 @@ function Enhanceable:Enhance(obj, doer)
     fill_stage(old, self.stage)
     self.on_stage_apply_fn(self.inst, self.stage, old)
   end
-  if obj ~= nil and obj:IsValid() then
+  -- 强化回调可以主动移除材料。
+  if obj:IsValid() then
     if obj.components.stackable then
       obj.components.stackable:Get(1):Remove()
     else

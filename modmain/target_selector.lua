@@ -166,7 +166,9 @@ function MapTargetSelector:BeginSelecting(doer, okfn, cancelfn)
     if inst._cancelfn ~= nil then
       inst._cancelfn(player)
     end
-    self:StopSelecting(player)
+    if player._now_target_selector == inst then
+      self:StopSelecting(player)
+    end
   end
 
   doer._now_target_selector = runtime
@@ -206,7 +208,17 @@ function AreaTargetSelector:BeginSelecting(doer, okfn, cancelfn)
 
   selector._owner = doer       -- 服务端字段：确认取消时校验归属玩家
   selector._okfn = okfn
-  selector._cancelfn = cancelfn
+  selector.CancelSelection = function(inst, owner)
+    if owner ~= inst._owner or owner._now_target_selector ~= inst or inst._confirmed:value() then
+      return
+    end
+    if cancelfn ~= nil then
+      cancelfn(owner)
+    end
+    if owner._now_target_selector == inst then
+      self:StopSelecting(owner)
+    end
+  end
   selector._selector_id:set(self.id)
 
   -- 确认：玩家选定位置 → aoespell:CastSpell → 此处回调
@@ -215,7 +227,9 @@ function AreaTargetSelector:BeginSelecting(doer, okfn, cancelfn)
     if okfn then
       okfn(owner, pos)
     end
-    self:StopSelecting(owner)
+    if owner._now_target_selector == inst then
+      self:StopSelecting(owner)
+    end
   end)
 
   doer._now_target_selector = selector
@@ -282,6 +296,9 @@ function GLOBAL.RegisterTargetSelector(id, selector)
   assert(SELECTORS[id] == nil, "target selector already registered: " .. tostring(id))
   selector.id = id
   SELECTORS[id] = selector
+  if TheWorld ~= nil then
+    TheWorld:PushEvent("ark_target_selector_registered_" .. id)
+  end
 end
 
 function GLOBAL.GetTargetSelector(id)
@@ -332,7 +349,9 @@ local MAP_SELECT_ACTION = AddAction("ARK_TARGET_SELECT_MAP", "Select", function(
   if runtime._okfn ~= nil then
     runtime._okfn(act.doer, Vector3(x, 0, z), target)
   end
-  selector:StopSelecting(act.doer)
+  if act.doer._now_target_selector == runtime then
+    selector:StopSelecting(act.doer)
+  end
   return true
 end)
 MAP_SELECT_ACTION.priority = 10
@@ -549,25 +568,14 @@ AddClassPostConstruct("screens/mapscreen", function(self)
 end)
 
 -- 取消 RPC：客户端在玩家取消瞄准（ESC/右键）时通知服务端
-AddModRPCHandler("arkTargetSelector", "Cancel", function(player, guid)
-  local inst = Ents[guid]
-  if inst == nil or not inst:IsValid() or inst._owner ~= player then
+AddModRPCHandler("arkTargetSelector", "Cancel", function(player, inst)
+  if type(inst) == "number" then
+    inst = Ents[inst]
+  end
+  if inst == nil or player._now_target_selector ~= inst or not inst:IsValid() or inst._owner ~= player then
     return
   end
-  -- 已确认（玩家选定后）则忽略；否则视为放弃
-  if not inst._confirmed:value() then
-    if inst.CancelSelection ~= nil then
-      inst:CancelSelection(player)
-    else
-      if inst._cancelfn ~= nil then
-        inst._cancelfn(player)
-      end
-      local selector = player._now_target_selector_obj
-      if selector ~= nil then
-        selector:StopSelecting(player)
-      end
-    end
-  end
+  inst:CancelSelection(player)
 end)
 
 -- ────────────────────────────────────────────────────────
@@ -582,9 +590,13 @@ AddStategraphState("wilson", State {
   end,
 })
 
-local function IsActiveAreaTargetSelector(inst)
-  local runtime = inst ~= nil and inst._now_target_selector or nil
-  return runtime ~= nil and runtime:IsValid() and runtime.prefab == "area_target_selector"
+local function IsAreaSelectorItem(item)
+  return item ~= nil and item.prefab == "area_target_selector"
+end
+
+local function IsCurrentAreaAction(doer, runtime)
+  return IsAreaSelectorItem(runtime) and runtime:IsValid() and doer ~= nil
+    and doer._now_target_selector == runtime and runtime.entity:GetParent() == doer
 end
 
 AddStategraphState("wilson_client", State {
@@ -600,7 +612,7 @@ AddStategraphState("wilson_client", State {
 local function HookWilsonSg(sg)
   local actionhandlers = sg.actionhandlers
   ArkHookFunction(actionhandlers[ACTIONS.CASTAOE], "deststate", function(next, inst, action, ...)
-    if IsActiveAreaTargetSelector(inst) then
+    if action ~= nil and IsCurrentAreaAction(inst, action.invobject) then
       return "target_selector_select"
     end
     return next(inst, action, ...)
@@ -611,36 +623,30 @@ AddStategraphPostInit("wilson", HookWilsonSg)
 AddStategraphPostInit("wilson_client", HookWilsonSg)
 
 ArkHookFunction(ACTIONS.CASTAOE, "stroverridefn", function(next, act, ...)
-  if IsActiveAreaTargetSelector(act.doer) then
-    return act.doer._now_target_selector.components.spellbook:GetSpellName()
+  if IsCurrentAreaAction(act.doer, act.invobject) then
+    return act.invobject.components.spellbook:GetSpellName()
   end
   return next(act, ...)
 end)
 
 ArkHookFunction(ACTIONS.CASTAOE, "fn", function(next, act, ...)
-  if IsActiveAreaTargetSelector(act.doer) then
-    local runtime = act.doer._now_target_selector
-    local selector = act.doer._now_target_selector_obj
-    local act_post = act:GetActionPoint()
-    if selector ~= nil and AreaTargetSelector.is_instance(selector) then
-      act_post = selector:TransformTargetPos(runtime, act_post)
-    end
-    if runtime.components.aoespell:CanCast(act.doer, act_post) then
-      return runtime.components.aoespell:CastSpell(act.doer, act_post)
-    end
-    -- 客户端确认时不会再发送 Cancel RPC；若权威端判定落点无效，在这里主动结束选择，避免残留运行实体。
-    if selector ~= nil and AreaTargetSelector.is_instance(selector) then
-      selector:StopSelecting(act.doer)
-    else
-      if runtime:IsValid() then
-        runtime:Remove()
-      end
-      act.doer._now_target_selector = nil
-      act.doer._now_target_selector_obj = nil
-    end
+  local runtime = act.invobject
+  if not IsAreaSelectorItem(runtime) then
+    return next(act, ...)
+  end
+  if not IsCurrentAreaAction(act.doer, runtime) then
     return false
   end
-  return next(act, ...)
+  local selector = act.doer._now_target_selector_obj
+  if not AreaTargetSelector.is_instance(selector) then
+    return false
+  end
+  local pos = selector:TransformTargetPos(runtime, act:GetActionPoint())
+  if pos ~= nil and runtime.components.aoespell:CanCast(act.doer, pos) then
+    return runtime.components.aoespell:CastSpell(act.doer, pos)
+  end
+  selector:StopSelecting(act.doer)
+  return false
 end)
 
 GLOBAL.TargetSelector = TargetSelector

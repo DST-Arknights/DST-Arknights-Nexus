@@ -49,7 +49,7 @@ local function OnCancelMapTarget(inst, doer)
       inst:CancelSelection(doer)
     end
   elseif doer == ThePlayer then
-    SendModRPCToServer(GetModRPC("arkTargetSelector", "Cancel"), inst.GUID)
+    SendModRPCToServer(GetModRPC("arkTargetSelector", "Cancel"), inst)
   end
 end
 

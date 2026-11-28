@@ -49,12 +49,22 @@ local function OnSelectorIdReady(inst)
   if id ~= "" then
     if inst._ark_applied_selector_id ~= id then
       local selector = GetTargetSelector(id)
-      if selector ~= nil then
-        selector:ApplyToEntity(inst)
+      if selector == nil then
+        if inst._ark_waiting_selector_id ~= id then
+          inst._ark_waiting_selector_id = id
+          inst:ListenForEvent("ark_target_selector_registered_" .. id, function()
+            OnSelectorIdReady(inst)
+          end, TheWorld)
+        end
+        return
       end
+      if not AreaTargetSelector.is_instance(selector) then
+        return
+      end
+      selector:ApplyToEntity(inst)
       inst._ark_applied_selector_id = id
     end
-    if ThePlayer and inst.entity:GetParent() == ThePlayer then
+    if not inst._ark_targeting_finished and ThePlayer and inst.entity:GetParent() == ThePlayer then
       ThePlayer._now_target_selector = inst
       local pc = ThePlayer.components.playercontroller
       if pc and (pc.reticule == nil or pc.reticule.inst ~= inst) and inst.components.reticule == nil then
@@ -115,8 +125,26 @@ local function fn()
   end
   function inst.components.aoetargeting:StopTargeting()
     if self.inst.components.reticule ~= nil then
+      inst._ark_targeting_finished = true
+      local confirming = inst._ark_target_confirming
+      inst._ark_target_confirming = nil
       self.inst:RemoveComponent("reticule")
       RefreshLocalReticule(inst)
+      if not confirming and ThePlayer ~= nil then
+        local owner = ThePlayer
+        if not TheWorld.ismastersim and owner._now_target_selector == inst then
+          owner._now_target_selector = nil
+        end
+        inst:DoTaskInTime(2 * FRAMES, function()
+          if TheWorld.ismastersim then
+            if owner:IsValid() and owner._now_target_selector == inst then
+              inst:CancelSelection(owner)
+            end
+          else
+            SendModRPCToServer(GetModRPC("arkTargetSelector", "Cancel"), inst)
+          end
+        end)
+      end
     end
   end
 
@@ -135,24 +163,6 @@ local function fn()
       OnSelectorIdReady(inst)
     end)
     inst.OnEntityReplicated = OnSelectorIdReady
-
-    -- 确认 CASTAOE 已由 PingReticuleAt 标记；真正取消才发 Cancel RPC。
-    ArkHookFunction(inst.components.aoetargeting, "StopTargeting", function(next, self, ...)
-      local confirming = inst._ark_target_confirming == true
-      inst._ark_target_confirming = nil
-      local res = next(self, ...)
-      if not confirming then
-        if ThePlayer and ThePlayer._now_target_selector == inst then
-          ThePlayer._now_target_selector = nil
-        end
-        inst:DoTaskInTime(2 * FRAMES, function()
-          if inst:IsValid() then
-            SendModRPCToServer(GetModRPC("arkTargetSelector", "Cancel"), inst.GUID)
-          end
-        end)
-      end
-      return res
-    end)
 
     return inst
   end
