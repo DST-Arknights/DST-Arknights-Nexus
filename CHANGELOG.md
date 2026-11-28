@@ -1,4 +1,18 @@
 # 版本更新记录
+## v2.12.7 (2026-11-28)
+
+- 优化 λ 指挥中心的范围圈，为警戒、攻击和资源不足状态加上不同的显示效果与平滑过渡。
+- 修复联机时区域和地图目标选择的确认与取消问题，以及与其他范围技能的冲突。
+- 修复技能说明、默认快捷键、精英化配方解锁和经验条动画的问题。
+- 修复增益图标分组与刷新、共感项坠效果残留，以及无效材料触发装备强化的问题。
+- 修复聊天历史中文本与表情的混排，以及专用服务器上的表情音效问题。
+---
+- The λ Command Center's range indicator now has distinct visuals for standby, attack, and insufficient resources, with smooth transitions.
+- Fixed multiplayer confirmation and cancellation for area and map targeting, as well as conflicts with other area abilities.
+- Fixed issues with skill descriptions, default hotkeys, elite promotion recipe unlocks, and experience bar animations.
+- Fixed buff icon grouping and refreshes, lingering Sympathetic Pendant effects, and equipment enhancement accepting invalid materials.
+- Fixed mixed text and emotes in chat history, and emote sound issues on dedicated servers.
+
 ## v2.12.6 (2026-11-24)
 
 - λ 指挥中心现可在建筑与魔法制作分类中找到。
