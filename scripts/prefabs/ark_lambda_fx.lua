@@ -119,7 +119,7 @@ local definitions = {
     {
         name = "ark_lambda_hit_fx", bank = "ark_closure_s3_hit",
         anim = "hit", offset = 2, light = true,
-        sound = "ark_lambda/sfx/hit", sound_duration = 0.56, sound_volume = 0.8,
+        sound = "ark_lambda/sfx/hit", sound_duration = 0.576, sound_volume = 0.8,
     },
 }
 

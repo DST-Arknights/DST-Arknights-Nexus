@@ -1460,3 +1460,168 @@ msgstr "好像是活的。"
 msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_CONSTRUCT"
 msgid "It seems to be alive."
 msgstr "好像是活的。"
+
+#. STRINGS.NAMES.ARK_DUCK_LORD
+msgctxt "STRINGS.NAMES.ARK_DUCK_LORD"
+msgid "Duck Lord"
+msgstr "鸭爵"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD"
+msgid "Quite the hat. I wonder what is in the briefcase."
+msgstr "好气派的礼帽。不知道箱子里装了什么。"
+
+#. STRINGS.NAMES.ARK_DUCK_LORD_PURSE
+msgctxt "STRINGS.NAMES.ARK_DUCK_LORD_PURSE"
+msgid "Refund Pouch"
+msgstr "交易余款"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD_PURSE
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD_PURSE"
+msgid "Some of the Duck Lord's takings are in here."
+msgstr "里面装着鸭爵这趟赚到的一部分钱。"
+
+#. STRINGS.UI.CRAFTING_FILTERS.ARK_DUCK_LORD
+msgctxt "STRINGS.UI.CRAFTING_FILTERS.ARK_DUCK_LORD"
+msgid "Duck Lord's Briefcase"
+msgstr "鸭爵的箱子"
+
+#. STRINGS.ACTIONS.OPEN_CRAFTING.ARK_DUCK_LORD
+msgctxt "STRINGS.ACTIONS.OPEN_CRAFTING.ARK_DUCK_LORD"
+msgid "Trade with"
+msgstr "交易"
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD"
+msgid "Buy"
+msgstr "购买"
+
+#. STRINGS.ARK_DUCK_LORD.OFFER
+msgctxt "STRINGS.ARK_DUCK_LORD.OFFER"
+msgid "You get %d per purchase."
+msgstr "每次购买可获得 %d 件。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.1"
+msgid "Quack. Where did that LMD go?"
+msgstr "嘎？刚才那张龙门币呢？"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.2"
+msgid "Oh! I dropped a bill!"
+msgstr "哎哟，掉了一张！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.3"
+msgid "Quack! There's a hole in my pocket!"
+msgstr "嘎！这口袋又漏钱了！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.1"
+msgid "Welcome, welcome! Care to see what's in the case?"
+msgstr "老板，来看看箱子里的好货吗？"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.2"
+msgid "Care for a look? Browsing's free!"
+msgstr "老板，来看看好货？看一眼又不收钱！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.3"
+msgid "Have a look. I might have just what you need."
+msgstr "挑挑看，说不定就有你缺的。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.1"
+msgid "Sold out for today!"
+msgstr "今日售罄！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.2"
+msgid "Empty case, full purse. Thanks for your business!"
+msgstr "箱子空了，钱袋满了。多谢惠顾！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.3"
+msgid "That's the last one! See you next time!"
+msgstr "最后一件也卖掉喽！下次再来！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.1"
+msgid "Quack! Clear the way!"
+msgstr "嘎！让一让，让一让！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.2"
+msgid "Uh-oh! I've got to get out of here!"
+msgstr "不妙！得赶紧离开这儿！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.3"
+msgid "Quack! Grab the case and run!"
+msgstr "嘎！抱紧箱子，赶紧跑！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.1"
+msgid "Robbery! This shop is closed!"
+msgstr "打劫啊！本店打烊了！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.2"
+msgid "Hitting me isn't haggling!"
+msgstr "打人可不算讨价还价！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.3"
+msgid "No deal! I'm taking my case with me!"
+msgstr "这单不做了！箱子我带走！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.1"
+msgid "Quack! Better luck next time!"
+msgstr "嘎！下次再来追我吧！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.2"
+msgid "Quack! If you wanted to buy something, you only had to ask!"
+msgstr "嘎！早说你是来买东西的嘛！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.3"
+msgid "Quack! I've still got my case. Good enough for me!"
+msgstr "嘎！箱子还在，今天不算亏！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.1"
+msgid "My briefcase!"
+msgstr "我的箱子！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.2"
+msgid "Quack! There goes all my stock!"
+msgstr "嘎！我的货全撒了！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.3"
+msgid "Oh no! My case is coming apart!"
+msgstr "糟了！箱子要散架了！"
+
+#. STRINGS.ARK_DUCK_LORD.ARRIVAL
+msgctxt "STRINGS.ARK_DUCK_LORD.ARRIVAL"
+msgid "The Duck Lord has set up shop nearby."
+msgstr "鸭爵在附近开张了。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.1"
+msgid "That's enough business for today. Until next time!"
+msgstr "今天就做到这儿啦，下次见！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.2"
+msgid "Shop's closed! Time to count my takings!"
+msgstr "收摊喽，回去数钱！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3"
+msgid "Time to rest my feet. See you around!"
+msgstr "该找个地方歇脚了。回见！"

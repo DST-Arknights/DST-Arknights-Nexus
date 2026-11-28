@@ -1,9 +1,12 @@
 local NoStagger = require("ark_lambda_no_stagger")
+local Ally = require("ark_ally_utils")
 local FIND_MUST_TAGS = { "_combat", "_health" }
 local FIND_CANT_TAGS = {
     "INLIMBO", "invisible", "notarget", "debugnoattack", "player", "playerghost", "ghost",
-    "companion", "pet", "critter", "player_aligned", "domesticated", "engineering", "eyeturret",
 }
+for _, tag in ipairs(Ally.PLAYER_ALLY_TAGS) do
+    FIND_CANT_TAGS[#FIND_CANT_TAGS + 1] = tag
+end
 local THREAT_MEMORY_TIME = 3
 
 local function DoScan(inst, defense)
@@ -19,22 +22,6 @@ local function CheckNumber(value, minimum, label, allow_equal)
         and (value > minimum or allow_equal and value == minimum), label)
 end
 
-local function IsPlayerAlly(target)
-    if target.bedazzled then
-        return true
-    end
-    local visited = {}
-    local leader = target.components.follower ~= nil and target.components.follower:GetLeader() or nil
-    while leader ~= nil and not visited[leader] do
-        if leader:HasTag("player") or leader:HasTag("companion") or leader.components.inventoryitem ~= nil then
-            return true
-        end
-        visited[leader] = true
-        leader = leader.components.follower ~= nil and leader.components.follower:GetLeader() or nil
-    end
-    return false
-end
-
 local function IsActivePlayer(player)
     local health = player.components.health
     return player:IsValid() and not player:IsInLimbo() and not player:HasTag("playerghost")
@@ -46,9 +33,8 @@ local function IsProtectedUnit(target)
         or target.components.health ~= nil and target.components.health:IsDead() then
         return false
     end
-    return target:HasAnyTag("player", "companion", "pet", "critter", "player_aligned", "domesticated",
-            "engineering", "eyeturret")
-        or target.components.ark_lambda_defense ~= nil or IsPlayerAlly(target)
+    return target:HasTag("player") or Ally.HasPlayerAllyTag(target)
+        or target.components.ark_lambda_defense ~= nil or Ally.IsPlayerAlly(target)
 end
 
 local function ClearSlows(target)
@@ -359,7 +345,7 @@ function ArkLambdaDefense:IsValidTarget(target)
         or target.components.health == nil or target.components.health:IsDead()
         or target.components.combat == nil or target.components.ark_lambda_defense ~= nil
         or self.inst.prefab ~= nil and target.prefab == self.inst.prefab
-        or IsPlayerAlly(target) then
+        or Ally.IsPlayerAlly(target) then
         return false
     end
     local combat = self.inst.components.combat

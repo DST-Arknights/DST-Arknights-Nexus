@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Atlas>
+    <Texture filename="ark_duck_lord_prototyper.tex" />
+    <Elements>
+        <Element name="ark_duck_lord_prototyper.tex" u1="0.001953125" u2="0.998046875" v1="0.001953125" v2="0.998046875" />
+        <Element name="ark_duck_lord.tex" u1="0.001953125" u2="0.998046875" v1="0.001953125" v2="0.998046875" />
+    </Elements>
+</Atlas>

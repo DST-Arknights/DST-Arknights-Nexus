@@ -396,7 +396,7 @@
       <_IOS_fixedsamplerate>48000</_IOS_fixedsamplerate>
       <notes />
     </waveform>
-    <_PC_format>PCM</_PC_format>
+    <_PC_format>MP3</_PC_format>
     <_PC_quality>50</_PC_quality>
     <_PC_forcesoftware>1</_PC_forcesoftware>
     <_PC_maxstreams>10</_PC_maxstreams>

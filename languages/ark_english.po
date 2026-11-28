@@ -1487,3 +1487,168 @@ msgstr "It seems to be alive."
 msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_CONSTRUCT"
 msgid "It seems to be alive."
 msgstr "It seems to be alive."
+
+#. STRINGS.NAMES.ARK_DUCK_LORD
+msgctxt "STRINGS.NAMES.ARK_DUCK_LORD"
+msgid "Duck Lord"
+msgstr "Duck Lord"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD"
+msgid "Quite the hat. I wonder what is in the briefcase."
+msgstr "Quite the hat. I wonder what is in the briefcase."
+
+#. STRINGS.NAMES.ARK_DUCK_LORD_PURSE
+msgctxt "STRINGS.NAMES.ARK_DUCK_LORD_PURSE"
+msgid "Refund Pouch"
+msgstr "Refund Pouch"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD_PURSE
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD_PURSE"
+msgid "Some of the Duck Lord's takings are in here."
+msgstr "Some of the Duck Lord's takings are in here."
+
+#. STRINGS.UI.CRAFTING_FILTERS.ARK_DUCK_LORD
+msgctxt "STRINGS.UI.CRAFTING_FILTERS.ARK_DUCK_LORD"
+msgid "Duck Lord's Briefcase"
+msgstr "Duck Lord's Briefcase"
+
+#. STRINGS.ACTIONS.OPEN_CRAFTING.ARK_DUCK_LORD
+msgctxt "STRINGS.ACTIONS.OPEN_CRAFTING.ARK_DUCK_LORD"
+msgid "Trade with"
+msgstr "Trade with"
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD"
+msgid "Buy"
+msgstr "Buy"
+
+#. STRINGS.ARK_DUCK_LORD.OFFER
+msgctxt "STRINGS.ARK_DUCK_LORD.OFFER"
+msgid "You get %d per purchase."
+msgstr "You get %d per purchase."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.1"
+msgid "Quack. Where did that LMD go?"
+msgstr "Quack. Where did that LMD go?"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.2"
+msgid "Oh! I dropped a bill!"
+msgstr "Oh! I dropped a bill!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.IDLE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.3"
+msgid "Quack! There's a hole in my pocket!"
+msgstr "Quack! There's a hole in my pocket!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.1"
+msgid "Welcome, welcome! Care to see what's in the case?"
+msgstr "Welcome, welcome! Care to see what's in the case?"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.2"
+msgid "Care for a look? Browsing's free!"
+msgstr "Care for a look? Browsing's free!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.3"
+msgid "Have a look. I might have just what you need."
+msgstr "Have a look. I might have just what you need."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.1"
+msgid "Sold out for today!"
+msgstr "Sold out for today!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.2"
+msgid "Empty case, full purse. Thanks for your business!"
+msgstr "Empty case, full purse. Thanks for your business!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.SOLD_OUT.3"
+msgid "That's the last one! See you next time!"
+msgstr "That's the last one! See you next time!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.1"
+msgid "Quack! Clear the way!"
+msgstr "Quack! Clear the way!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.2"
+msgid "Uh-oh! I've got to get out of here!"
+msgstr "Uh-oh! I've got to get out of here!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.PANIC.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.PANIC.3"
+msgid "Quack! Grab the case and run!"
+msgstr "Quack! Grab the case and run!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.1"
+msgid "Robbery! This shop is closed!"
+msgstr "Robbery! This shop is closed!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.2"
+msgid "Hitting me isn't haggling!"
+msgstr "Hitting me isn't haggling!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ROBBED.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ROBBED.3"
+msgid "No deal! I'm taking my case with me!"
+msgstr "No deal! I'm taking my case with me!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.1"
+msgid "Quack! Better luck next time!"
+msgstr "Quack! Better luck next time!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.2"
+msgid "Quack! If you wanted to buy something, you only had to ask!"
+msgstr "Quack! If you wanted to buy something, you only had to ask!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.ESCAPE.3"
+msgid "Quack! I've still got my case. Good enough for me!"
+msgstr "Quack! I've still got my case. Good enough for me!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.1"
+msgid "My briefcase!"
+msgstr "My briefcase!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.2"
+msgid "Quack! There goes all my stock!"
+msgstr "Quack! There goes all my stock!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEATH.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEATH.3"
+msgid "Oh no! My case is coming apart!"
+msgstr "Oh no! My case is coming apart!"
+
+#. STRINGS.ARK_DUCK_LORD.ARRIVAL
+msgctxt "STRINGS.ARK_DUCK_LORD.ARRIVAL"
+msgid "The Duck Lord has set up shop nearby."
+msgstr "The Duck Lord has set up shop nearby."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.1"
+msgid "That's enough business for today. Until next time!"
+msgstr "That's enough business for today. Until next time!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.2"
+msgid "Shop's closed! Time to count my takings!"
+msgstr "Shop's closed! Time to count my takings!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3"
+msgid "Time to rest my feet. See you around!"
+msgstr "Time to rest my feet. See you around!"
