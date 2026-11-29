@@ -1493,8 +1493,8 @@ msgctxt "STRINGS.NAMES.ARK_DUCK_LORD"
 msgid "Duck Lord"
 msgstr "Duck Lord"
 
-#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD
-msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD"
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GENERIC
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GENERIC"
 msgid "Quite the hat. I wonder what is in the briefcase."
 msgstr "Quite the hat. I wonder what is in the briefcase."
 
@@ -1543,18 +1543,18 @@ msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.3"
 msgid "Quack! There's a hole in my pocket!"
 msgstr "Quack! There's a hole in my pocket!"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.1
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.1"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.1"
 msgid "Welcome, welcome! Care to see what's in the case?"
 msgstr "Welcome, welcome! Care to see what's in the case?"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.2
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.2"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.2"
 msgid "Care for a look? Browsing's free!"
 msgstr "Care for a look? Browsing's free!"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.3
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.3"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.3"
 msgid "Have a look. I might have just what you need."
 msgstr "Have a look. I might have just what you need."
 
@@ -1652,3 +1652,158 @@ msgstr "Shop's closed! Time to count my takings!"
 msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3"
 msgid "Time to rest my feet. See you around!"
 msgstr "Time to rest my feet. See you around!"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GRUDGE
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GRUDGE"
+msgid "He hasn't forgotten what happened last time."
+msgstr "He hasn't forgotten what happened last time."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.STRANGER
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.STRANGER"
+msgid "A merchant with a very fancy hat."
+msgstr "A merchant with a very fancy hat."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.REGULAR
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.REGULAR"
+msgid "I think he recognizes me now."
+msgstr "I think he recognizes me now."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.TRUSTED
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.TRUSTED"
+msgid "Looks like I've earned his trust."
+msgstr "Looks like I've earned his trust."
+
+#. STRINGS.NAMES.ARK_DUCK_SHOP_APOLOGY
+msgctxt "STRINGS.NAMES.ARK_DUCK_SHOP_APOLOGY"
+msgid "Make Amends"
+msgstr "Make Amends"
+
+#. STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_APOLOGY
+msgctxt "STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_APOLOGY"
+msgid "Pay to settle your quarrel with the Duck Lord."
+msgstr "Pay to settle your quarrel with the Duck Lord."
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_APOLOGY
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_APOLOGY"
+msgid "Make Amends"
+msgstr "Make Amends"
+
+#. STRINGS.NAMES.ARK_DUCK_SHOP_HIRE_GOPNIK
+msgctxt "STRINGS.NAMES.ARK_DUCK_SHOP_HIRE_GOPNIK"
+msgid "Hire Gopnik"
+msgstr "Hire Gopnik"
+
+#. STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_HIRE_GOPNIK
+msgctxt "STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_HIRE_GOPNIK"
+msgid "Pay Gopnik for his help in a fight."
+msgstr "Pay Gopnik for his help in a fight."
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_HIRE
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_HIRE"
+msgid "Hire"
+msgstr "Hire"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_GRUDGE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_GRUDGE.1"
+msgid "Oh, it's you. Got my settlement money?"
+msgstr "Oh, it's you. Got my settlement money?"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_REGULAR.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_REGULAR.1"
+msgid "Back for more? Go on, see what's new."
+msgstr "Back for more? Go on, see what's new."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_TRUSTED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_TRUSTED.1"
+msgid "An old friend! Come see what I've brought."
+msgstr "An old friend! Come see what I've brought."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T1.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T1.1"
+msgid "For me? Well, thanks!"
+msgstr "For me? Well, thanks!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T2.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T2.1"
+msgid "You know my taste! Much obliged."
+msgstr "You know my taste! Much obliged."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T3.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T3.1"
+msgid "Now that's a gift! I'll remember this."
+msgstr "Now that's a gift! I'll remember this."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_REFUSED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_REFUSED.1"
+msgid "Keep it. I don't have a use for that."
+msgstr "Keep it. I don't have a use for that."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_FULL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_FULL.1"
+msgid "You've given me plenty for today."
+msgstr "You've given me plenty for today."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_GRUDGE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_GRUDGE.1"
+msgid "A gift won't settle our quarrel. Let's talk business."
+msgstr "A gift won't settle our quarrel. Let's talk business."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_NORMAL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_NORMAL.1"
+msgid "Good timing! Thanks for the help."
+msgstr "Good timing! Thanks for the help."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_STRONG.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_STRONG.1"
+msgid "That was a close call. I owe you one!"
+msgstr "That was a close call. I owe you one!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_EPIC.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_EPIC.1"
+msgid "You stood up to that brute for me? I'm in your debt!"
+msgstr "You stood up to that brute for me? I'm in your debt!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_FIRE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_FIRE.1"
+msgid "Whew, that's cooler. Thanks for putting me out!"
+msgstr "Whew, that's cooler. Thanks for putting me out!"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.FORGIVEN.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.FORGIVEN.1"
+msgid "We're square. Let's leave it behind us."
+msgstr "We're square. Let's leave it behind us."
+
+#. STRINGS.ARK_DUCK_LORD.LINES.FAREWELL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.FAREWELL.1"
+msgid "Shop's closing. Gopnik, ready when you are!"
+msgstr "Shop's closing. Gopnik, ready when you are!"
+
+#. STRINGS.NAMES.ARK_GOPNIK
+msgctxt "STRINGS.NAMES.ARK_GOPNIK"
+msgid "Gopnik"
+msgstr "Gopnik"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_GOPNIK
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_GOPNIK"
+msgid "He looks like he can handle trouble."
+msgstr "He looks like he can handle trouble."
+
+#. STRINGS.ARK_GOPNIK.HIRED
+msgctxt "STRINGS.ARK_GOPNIK.HIRED"
+msgid "I'm on the clock. Point me at the trouble."
+msgstr "I'm on the clock. Point me at the trouble."
+
+#. STRINGS.ARK_GOPNIK.REHIRED
+msgctxt "STRINGS.ARK_GOPNIK.REHIRED"
+msgid "New boss already? All right, lead on."
+msgstr "New boss already? All right, lead on."
+
+#. STRINGS.ARK_GOPNIK.RECALLED
+msgctxt "STRINGS.ARK_GOPNIK.RECALLED"
+msgid "Time's up. I'm heading back."
+msgstr "Time's up. I'm heading back."
+
+#. STRINGS.ARK_GOPNIK.RETREAT
+msgctxt "STRINGS.ARK_GOPNIK.RETREAT"
+msgid "I've taken enough hits. Back to Columbia for me."
+msgstr "I've taken enough hits. Back to Columbia for me."

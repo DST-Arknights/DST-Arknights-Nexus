@@ -1,4 +1,7 @@
-local Shop = {}
+local Shop = {
+    APOLOGY = "ark_duck_shop_apology",
+    HIRE = "ark_duck_shop_hire_gopnik",
+}
 
 local function AddWares(station, pool, count)
     local available = shallowcopy(pool)
@@ -41,12 +44,76 @@ local function CanTradeWith(inst, doer)
         and doer:IsNear(inst, TUNING.RESEARCH_MACHINE_DIST)
 end
 
+local function IsService(name)
+    return name == Shop.APOLOGY or name == Shop.HIRE
+end
+
+local function OffersHire(inst, mode, doer)
+    return (mode == "normal" or mode == "farewell") and inst:CanHireGopnik(doer)
+end
+
+local function CanSeeRecipe(inst, mode, name, doer)
+    if name == Shop.HIRE then
+        return OffersHire(inst, mode, doer)
+    elseif name == Shop.APOLOGY then
+        return mode == "apology"
+    end
+    return mode == "normal"
+end
+
+local function GetRecipes(next, station, doer)
+    local recipes = next(station, doer)
+    if doer == nil then
+        return recipes
+    end
+
+    local inst = station.inst
+    local mode = inst._duck_shop_mode
+    if mode == "normal" and (not station:KnowsRecipe(Shop.HIRE) or inst:CanHireGopnik(doer)) then
+        return recipes
+    end
+
+    local displayed = {}
+    for _, name in ipairs(recipes) do
+        if CanSeeRecipe(inst, mode, name, doer) then
+            displayed[#displayed + 1] = name
+        end
+    end
+    return displayed
+end
+
 function Shop.CanBuy(recipe, doer, pt, rotation, inst)
     local station = inst ~= nil and inst:IsValid() and inst.prefab == "ark_duck_lord"
         and inst.components.craftingstation or nil
-    return station ~= nil and inst.components.prototyper ~= nil and inst._duck_shop_allowed
+    return station ~= nil and inst.components.prototyper ~= nil
         and CanTradeWith(inst, doer)
+        and CanSeeRecipe(inst, inst:GetShopMode(), recipe.name, doer)
         and (station:GetRecipeCraftingLimit(recipe.name) or 0) > 0
+end
+
+function Shop.OnServiceBuilt(doer, recipe, price)
+    local builder = doer.replica.builder
+    local inst = builder ~= nil and builder:GetCurrentPrototyper() or nil
+    if Shop.CanBuy(recipe, doer, nil, nil, inst) then
+        local accepted
+        if recipe.name == Shop.HIRE then
+            accepted = inst:HireGopnik(doer)
+        elseif recipe.name == Shop.APOLOGY then
+            accepted = inst:AcceptApology(doer)
+        end
+        if accepted then
+            if inst:IsValid() then
+                inst.SoundEmitter:PlaySound(TUNING.ARK_DUCK_LORD.SOUNDS.SALE)
+                Shop.Refresh(inst)
+            end
+            return
+        end
+    end
+
+    -- The builder already paid before executing the callback. A stale service must refund.
+    if not doer.components.builder.freebuildmode and doer.components.ark_currency ~= nil then
+        doer.components.ark_currency:AddArkGold(price)
+    end
 end
 
 local function RefreshBuilders(doers)
@@ -57,16 +124,30 @@ local function RefreshBuilders(doers)
     end
 end
 
-local function HasStock(inst)
-    return #inst.components.craftingstation:GetRecipes() > 0
+local function HasWares(inst)
+    for _, name in ipairs(inst.components.craftingstation:GetRecipes()) do
+        if not IsService(name) then
+            return true
+        end
+    end
+    return false
 end
 
 local function OnTurnOn(inst)
     inst.components.locomotor:Stop()
-    inst:SayDuckLine("GREETING")
+    if inst._duck_shop_mode ~= "farewell" then
+        inst:SayDuckLine("GREETING_" .. inst:GetRelationshipStatus())
+    end
 end
 
 local function OnActivate(inst, doer, recipe)
+    if IsService(recipe.name) then
+        -- The native one-sale limit is consumed before this callback. Refresh it if the
+        -- service is still offered, and hide it from the current employer only.
+        Shop.Refresh(inst, true)
+        return
+    end
+
     local config = TUNING.ARK_DUCK_LORD
     local price = config.SHOP_PRICES[recipe.name]
     if price == nil then
@@ -77,27 +158,53 @@ local function OnActivate(inst, doer, recipe)
     -- Prototyper:Activate also updated stock before invoking this callback.
     if not doer.components.builder.freebuildmode then
         inst._duck_shop_spent = inst._duck_shop_spent + price
+        inst:OnWaresPurchased(doer, price)
     end
     inst.SoundEmitter:PlaySound(config.SOUNDS.SALE)
-
-    if HasStock(inst) then
-        RefreshBuilders(shallowcopy(inst.components.prototyper.doers))
-    else
-        Shop.SetOpen(inst, false)
+    Shop.Refresh(inst, true)
+    if not HasWares(inst) then
         inst:SayDuckLine("SOLD_OUT", true)
     end
 end
 
-function Shop.SetOpen(inst, allowed)
-    inst._duck_shop_allowed = allowed
+local function UpdateService(station, name, visible)
+    if visible == station:KnowsRecipe(name) then
+        return false
+    end
+    if visible then
+        station:LearnItem(name, name)
+        station:SetRecipeCraftingLimit(name, 1)
+    else
+        station:ForgetRecipe(name)
+    end
+    return true
+end
+
+function Shop.Refresh(inst, refresh_builders)
+    if not inst._duck_shop_ready then
+        return
+    end
+
+    local station = inst.components.craftingstation
+    local mode = inst:GetShopMode()
+    local changed = mode ~= inst._duck_shop_mode
+    inst._duck_shop_mode = mode
+
+    local apology = mode == "apology"
+    local hire = not not OffersHire(inst, mode)
+    local apology_changed = UpdateService(station, Shop.APOLOGY, apology)
+    local hire_changed = UpdateService(station, Shop.HIRE, hire)
+
     local prototyper = inst.components.prototyper
-    if allowed and inst._duck_shop_ready and HasStock(inst) then
+    if apology or hire or (mode == "normal" and HasWares(inst)) then
         if prototyper == nil then
             prototyper = inst:AddComponent("prototyper")
             prototyper.trees = TUNING.PROTOTYPER_TREES.ARK_DUCK_LORD_SHOP
             prototyper.restrictedtag = "player"
             prototyper.onturnon = OnTurnOn
             prototyper.onactivate = OnActivate
+        elseif changed or apology_changed or hire_changed or refresh_builders then
+            RefreshBuilders(shallowcopy(prototyper.doers))
         end
     elseif prototyper ~= nil then
         local doers = shallowcopy(prototyper.doers)
@@ -114,7 +221,8 @@ function Shop.GetTrader(inst)
     local nearest, distance
     for doer in pairs(prototyper.doers) do
         if CanTradeWith(inst, doer) and doer.replica.builder ~= nil
-            and doer.replica.builder:GetCurrentPrototyper() == inst then
+            and doer.replica.builder:GetCurrentPrototyper() == inst
+            and #inst.components.craftingstation:GetRecipes(doer) > 0 then
             local candidate = doer:GetDistanceSqToInst(inst)
             if distance == nil or candidate < distance then
                 nearest, distance = doer, candidate
@@ -130,7 +238,7 @@ function Shop.GetRemaining(inst)
     for _, name in ipairs(station:GetRecipes()) do
         local recipe = AllRecipes[name]
         local limit = station:GetRecipeCraftingLimit(name) or 0
-        if recipe ~= nil and limit > 0 then
+        if recipe ~= nil and not IsService(name) and recipe.product ~= "ark_craft_callback" and limit > 0 then
             remaining[#remaining + 1] = { product = recipe.product, count = limit * recipe.numtogive }
         end
     end
@@ -149,25 +257,25 @@ end
 function Shop.OnLoad(inst, data)
     if data ~= nil then
         -- CraftingStation:OnLoad has restored the saved list and limits already.
-        inst._duck_shop_ready = data.duck_shop_ready or HasStock(inst)
+        inst._duck_shop_ready = data.duck_shop_ready or HasWares(inst)
         inst._duck_shop_spent = data.duck_shop_spent or 0
     end
 end
 
-local function InitializeStock(inst)
+function Shop.BeginVisit(inst, apology_only)
     if not inst._duck_shop_ready then
-        RollStock(inst.components.craftingstation)
+        if not apology_only then
+            RollStock(inst.components.craftingstation)
+        end
         inst._duck_shop_ready = true
     end
-    Shop.SetOpen(inst, inst._duck_shop_allowed)
+    Shop.Refresh(inst)
 end
 
 function Shop.Init(inst)
-    inst:AddComponent("craftingstation")
-    inst._duck_shop_allowed = true
+    local station = inst:AddComponent("craftingstation")
+    ArkHookFunction(station, "GetRecipes", GetRecipes)
     inst._duck_shop_spent = 0
-    -- Loading a visitor and restoring its native craftingstation happens before this task.
-    inst:DoTaskInTime(0, InitializeStock)
 end
 
 return Shop

@@ -1,3 +1,7 @@
+[h2][url=https://qineko.wiki/arknights-item-package/]Arknights: Nexus Wiki (Chinese)[/url][/h2]
+
+QiNeko updates this wiki automatically. It may take 2–3 days to catch up after a mod update.
+
 Arknights: Nexus adds Arknights-themed equipment, defensive structures, Elite progression, and chat emoticons, and provides a shared framework for the character mods.
 
 For a fuller character experience, consider subscribing to one of the character mods below alongside this mod.
@@ -32,6 +36,12 @@ For a fuller character experience, consider subscribing to one of the character 
 [td][i]Unreleased[/i][/td]
 [/tr]
 [/table]
+
+[hr][/hr]
+
+[h2]Duck Lord and Gopnik[/h2]
+
+The Duck Lord is a traveling merchant who sells supplies for LMD. Earn his trust to hire Gopnik as a bodyguard.
 
 [hr][/hr]
 

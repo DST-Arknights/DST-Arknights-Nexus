@@ -109,11 +109,15 @@ local states = {
     State {
         name = "depart",
         tags = { "busy", "nointerrupt" },
-        onenter = function(inst, escaped)
+        onenter = function(inst, data)
             Stop(inst)
             inst.AnimState:PlayAnimation("Idle", true)
-            inst:SayDuckLine(escaped and "ESCAPE" or "DEPARTURE", true)
-            inst.sg:SetTimeout(cfg.TALK_DURATION + FRAMES)
+            if data.immediate then
+                inst.sg:SetTimeout(FRAMES)
+            else
+                inst:SayDuckLine(data.line, true)
+                inst.sg:SetTimeout(cfg.TALK_DURATION + FRAMES)
+            end
         end,
         ontimeout = FinishDeparture,
     },

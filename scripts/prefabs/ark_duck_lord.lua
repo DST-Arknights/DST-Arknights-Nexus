@@ -1,11 +1,12 @@
 local Ally = require("ark_ally_utils")
 local Shop = require("ark_duck_lord_shop")
+local Relations = require("ark_duck_lord_relations")
 local DuckLordBrain = require("brains/ark_duck_lordbrain")
 local cfg = TUNING.ARK_DUCK_LORD
 
 local assets = { Asset("ANIM", "anim/ark_duck_lord.zip") }
 local prefabs = {
-    "ark_duck_lord_purse", "ark_item_gold1", "ark_item_gold2", "small_puff",
+    "ark_duck_lord_purse", "ark_item_gold1", "ark_item_gold2", "small_puff", "ark_gopnik",
 }
 local COMBAT_TAGS = { "_combat", "_health" }
 local IGNORE_TAGS = { "INLIMBO", "invisible", "notarget", "debugnoattack", "player", "playerghost", "NOCLICK" }
@@ -13,6 +14,7 @@ local FIRE_TAGS = { "fire" }
 local SAFE_FIRE_TAGS = { "INLIMBO", "campfire" }
 local ESCAPE_TIMER = "ark_duck_escape"
 local COIN_TIMER = "ark_duck_idle_coin"
+local FAREWELL_TIMER = "ark_duck_hire_farewell"
 local FLASH_KEY = "ark_duck_hit_flash"
 local GOLD_BUNDLE_VALUE = 10000 -- Matches ark_item_gold2 in ark_item_declare.lua.
 
@@ -29,9 +31,9 @@ local function IsThreatSource(target)
     return IsVisibleEntity(target) and not IsEntityDeadOrGhost(target)
 end
 
-local function IsPlayerSide(target)
-    return target ~= nil and target:IsValid() and
-        (target:HasAnyTag("player", "pet_hound") or Ally.HasPlayerAllyTag(target) or Ally.IsPlayerAlly(target))
+local function GetBodyguard(inst)
+    local bear = inst._duck.bodyguard
+    return bear ~= nil and bear:IsValid() and bear:CanJoinConvoy() and bear or nil
 end
 
 local function SpeakDuckLine(inst, key, variant)
@@ -84,7 +86,88 @@ local function CanTrade(inst)
 end
 
 local function RefreshTrading(inst)
-    Shop.SetOpen(inst, CanTrade(inst))
+    Shop.Refresh(inst)
+end
+
+local function GetRelationshipStatus(inst)
+    return Relations.GetWorld():GetStatus()
+end
+
+local function GetShopMode(inst)
+    local state = inst._duck
+    if state.apology_visit == nil or not CanTrade(inst) then
+        return nil
+    end
+    local grudge = Relations.GetWorld().grudge
+    if state.apology_visit then
+        return grudge and "apology" or nil
+    elseif not grudge then
+        return state.farewell and "farewell" or "normal"
+    end
+end
+
+local function CanHireGopnik(inst, doer)
+    local mode = GetShopMode(inst)
+    if (mode ~= "normal" and mode ~= "farewell") or Relations.GetWorld().affinity < cfg.TRUSTED_THRESHOLD then
+        return false
+    end
+    local bear = GetBodyguard(inst)
+    return bear ~= nil and (bear:GetDuck() == inst or (inst._duck.farewell and bear:IsHired()))
+        and (doer == nil or (not bear:IsHired() or bear:GetEmployer() ~= doer))
+end
+
+local function HireGopnik(inst, doer)
+    if doer == nil or not inst:CanHireGopnik(doer) or not GetBodyguard(inst):Hire(doer) then
+        return false
+    end
+    local state = inst._duck
+    if not state.farewell then
+        state.farewell = true
+        inst.components.locomotor:Stop()
+        inst.components.timer:StartTimer(FAREWELL_TIMER, cfg.HIRE_FAREWELL_TIME)
+        inst:SayDuckLine("FAREWELL", true)
+    end
+    Shop.Refresh(inst, true)
+    return true
+end
+
+local function OnBodyguardRemoved(inst, bear)
+    if inst._duck.bodyguard == bear then
+        inst:SetBodyguard(nil)
+    end
+end
+
+local function SetBodyguard(inst, bear)
+    local state = inst._duck
+    local previous = state.bodyguard
+    if previous ~= bear then
+        if previous ~= nil then
+            inst:RemoveEventCallback("death", state.on_bodyguard_removed, previous)
+            inst:RemoveEventCallback("onremove", state.on_bodyguard_removed, previous)
+        end
+        state.bodyguard = bear
+        if bear ~= nil then
+            state.bodyguard_issued = true
+            inst:ListenForEvent("death", state.on_bodyguard_removed, bear)
+            inst:ListenForEvent("onremove", state.on_bodyguard_removed, bear)
+        end
+        Shop.Refresh(inst, true)
+    end
+end
+
+local function SpawnBodyguard(inst)
+    local bear = SpawnPrefab("ark_gopnik")
+    if bear ~= nil then
+        local position = inst:GetPosition()
+        local offset = FindWalkableOffset(position, math.random() * TWOPI, 3 + math.random(), 12, true, false,
+            function(point)
+                return not TheWorld.Map:IsPointNearHole(point) and TheWorld.Map:CanCastAtPoint(point, false, false, 1)
+            end, false, false)
+        bear.Physics:Teleport((offset ~= nil and position + offset or position):Get())
+        bear.visitor_managed = inst.visitor_managed
+        bear:BindDuck(inst, false)
+    end
+    return bear
 end
 
 local function IsChasingNearbyPlayer(inst, hunter, target)
@@ -94,26 +177,42 @@ local function IsChasingNearbyPlayer(inst, hunter, target)
 end
 
 local function FindCombatDanger(inst, radius, boss_radius)
-    return FindEntity(inst, radius, function(hunter)
+    local closest
+    local guard = GetBodyguard(inst)
+    if guard ~= nil and guard:IsHired() then
+        guard = nil
+    end
+    local x, y, z = inst.Transform:GetWorldPosition()
+    for _, hunter in ipairs(TheSim:FindEntities(x, y, z, radius, COMBAT_TAGS, IGNORE_TAGS)) do
         local combat = hunter.components.combat
-        if combat == nil or not IsThreatSource(hunter) or IsPlayerSide(hunter) then
-            return false
+        if hunter ~= inst and hunter ~= inst._duck.bodyguard and combat ~= nil
+            and IsThreatSource(hunter) and not Ally.IsPlayerSide(hunter) then
+            local target = combat.target
+            local group = hunter.components.grouptargeter
+            if target == inst or (guard ~= nil and target == guard)
+                or (group ~= nil and group:IsTargeting(inst))
+                or IsChasingNearbyPlayer(inst, hunter, target)
+                or hunter:HasTag("hound")
+                or (hunter:HasTag("epic") and hunter:HasTag("hostile") and inst:IsNear(hunter, boss_radius)) then
+                closest = closest or hunter
+                Relations.TrackThreat(inst, hunter)
+            end
         end
-
-        local target = combat.target
-        local group = hunter.components.grouptargeter
-        return target == inst or (group ~= nil and group:IsTargeting(inst))
-            or IsChasingNearbyPlayer(inst, hunter, target)
-            or hunter:HasTag("hound")
-            or (hunter:HasTag("epic") and hunter:HasTag("hostile") and inst:IsNear(hunter, boss_radius))
-    end, COMBAT_TAGS, IGNORE_TAGS)
+    end
+    return closest
 end
 
 local function FindFire(inst, radius)
-    return FindEntity(inst, radius, function(source)
+    local closest
+    local x, y, z = inst.Transform:GetWorldPosition()
+    for _, source in ipairs(TheSim:FindEntities(x, y, z, radius, FIRE_TAGS, SAFE_FIRE_TAGS)) do
         local burnable = source.components.burnable
-        return burnable ~= nil and burnable:IsBurning()
-    end, FIRE_TAGS, SAFE_FIRE_TAGS)
+        if source ~= inst and IsVisibleEntity(source) and burnable ~= nil and burnable:IsBurning() then
+            Relations.TrackFire(inst, source)
+            closest = closest or source
+        end
+    end
+    return closest
 end
 
 local function IsInFire(inst)
@@ -142,6 +241,7 @@ local function RememberDanger(inst, source, duration)
         local expires = GetTime() + duration
         state.danger_until = math.max(state.danger_until, expires)
         if source ~= inst and IsThreatSource(source) then
+            Relations.TrackThreat(inst, source)
             state.event_source = source
             state.event_until = expires
             state.threat = source
@@ -161,9 +261,14 @@ local function ScanDanger(inst)
     local radius = keeping_distance and cfg.DANGER_LEAVE or cfg.DANGER_ENTER
     local boss_radius = keeping_distance and cfg.BOSS_LEAVE or cfg.BOSS_ENTER
     local fire = FindFire(inst, keeping_distance and cfg.FIRE_LEAVE or cfg.FIRE_ENTER)
-    local threat = fire or FindCombatDanger(inst, radius, boss_radius)
+    local combat_threat = FindCombatDanger(inst, radius, boss_radius)
+    local threat = fire or combat_threat
+    Relations.Prune(inst)
     if threat ~= nil or IsInFire(inst) then
         state.danger_until = math.max(state.danger_until, now + cfg.PANIC_MEMORY)
+    end
+    if inst.components.burnable:IsBurning() then
+        Relations.TrackFire(inst, inst)
     end
 
     if now >= state.event_until or not IsThreatSource(state.event_source)
@@ -171,6 +276,7 @@ local function ScanDanger(inst)
         state.event_source = nil
     end
     state.threat = threat or state.event_source
+    state.combat_threat = combat_threat or state.event_source
     SetPanicking(inst, now < state.danger_until)
 end
 
@@ -204,6 +310,12 @@ local function GetDuckHunter(inst)
     end
     local distance = state.escaping and cfg.ESCAPE_TRACK_DISTANCE or cfg.SCARE_TRACK_DISTANCE
     return IsThreatSource(source) and inst:IsNear(source, distance) and source or nil
+end
+
+local function GetBodyguardThreat(inst)
+    local state = inst._duck
+    local source = state.combat_threat or state.event_source
+    return state.panicking and IsThreatSource(source) and source.components.combat ~= nil and source or nil
 end
 
 local function DropStack(inst, prefab, count)
@@ -260,19 +372,38 @@ local function DropDuckLoot(inst)
     end
 end
 
+local function ProvokeConvoy(inst, source)
+    local attacker = Ally.ResolvePlayer(source, inst)
+    local bear = GetBodyguard(inst)
+    if bear ~= nil and not bear:IsHired() and bear:GetDuck() == inst then
+        bear:Provoke(attacker or source)
+    end
+    Relations.GetWorld():SetRelationship(0, true)
+    return attacker or source
+end
+
 local function StartEscape(inst, source)
     local state = inst._duck
-    state.attacker = source
-    state.attacker_userid = source.userid
     if not state.escaping then
         state.escaping = true
+        state.farewell = false
+        inst.components.timer:StopTimer(FAREWELL_TIMER)
         state.panicking = false
         state.threat = nil
         StopScan(inst)
+        Relations.Prune(inst, true)
         RefreshTrading(inst)
         inst.components.timer:StartTimer(ESCAPE_TIMER, cfg.ESCAPE_TIME)
         Quack(inst, true)
         inst:SayDuckLine("ROBBED", true)
+    end
+    state.attacker = ProvokeConvoy(inst, source)
+    state.attacker_userid = state.attacker.userid
+end
+
+local function OnBodyguardAttacked(inst, source)
+    if source ~= nil and not (inst._duck.loading or inst._duck.terminal) and Ally.IsPlayerSide(source, inst) then
+        StartEscape(inst, source)
     end
 end
 
@@ -297,7 +428,7 @@ local function OnHealthDelta(inst, data)
     end
 
     local source = data.afflicter
-    if source ~= inst and IsPlayerSide(source) then
+    if source ~= inst and Ally.IsPlayerSide(source, inst) then
         StartEscape(inst, source)
     else
         RememberDanger(inst, source, cfg.PANIC_MEMORY)
@@ -310,14 +441,14 @@ end
 
 local function OnAttacked(inst, data)
     local state = inst._duck
-    if data ~= nil and not (state.loading or state.terminal) and data.attacker ~= inst and IsPlayerSide(data.attacker)
+    if data ~= nil and not (state.loading or state.terminal) and data.attacker ~= inst and Ally.IsPlayerSide(data.attacker, inst)
         and (data.from_doattack or (data.damageresolved or 0) > 0) then
         StartEscape(inst, data.attacker)
     end
 end
 
 local function OnEpicScare(inst, data)
-    if data ~= nil and not IsPlayerSide(data.scarer) then
+    if data ~= nil and not Ally.IsPlayerSide(data.scarer) then
         RememberDanger(inst, data.scarer, data.duration or cfg.PANIC_MEMORY)
     end
 end
@@ -326,15 +457,39 @@ local function OnFireDamage(inst)
     RememberDanger(inst, nil, cfg.PANIC_MEMORY)
 end
 
+local function OnIgnite(inst)
+    if not (inst._duck.escaping or inst._duck.terminal) then
+        Relations.TrackFire(inst, inst)
+        OnFireDamage(inst)
+    end
+end
+
+local function ReleaseBodyguard(inst, aggressive)
+    local bear = GetBodyguard(inst)
+    if bear ~= nil and bear:GetDuck() == inst then
+        if aggressive or bear:IsHired() then
+            bear:OnDuckRemoved(aggressive)
+        else
+            bear:LeaveWithDuck()
+        end
+    end
+end
+
+local function OnRemove(inst)
+    ReleaseBodyguard(inst, inst._duck.escaping)
+end
+
 local function BeginTerminal(inst, state)
     inst._duck.terminal = state
     StopScan(inst)
+    Relations.Prune(inst, true)
     RefreshTrading(inst)
     inst.components.locomotor:Stop()
     inst.components.freezable:Reset()
     inst.components.burnable:Extinguish()
     inst.components.timer:StopTimer(ESCAPE_TIMER)
     inst.components.timer:StopTimer(COIN_TIMER)
+    inst.components.timer:StopTimer(FAREWELL_TIMER)
     inst:StopBrain("ark_duck_terminal")
     inst:AddTag("NOCLICK")
 end
@@ -344,10 +499,15 @@ local function OnDeath(inst, data)
     if state.loading or state.terminal then
         return
     end
-    if state.escaping or (data ~= nil and IsPlayerSide(data.afflicter)) then
+    local attacked_by_player = data ~= nil and Ally.IsPlayerSide(data.afflicter, inst)
+    if state.escaping or attacked_by_player then
         ShedCoins(inst, 0, false)
     end
     BeginTerminal(inst, "death")
+    if attacked_by_player then
+        ProvokeConvoy(inst, data.afflicter)
+    end
+    ReleaseBodyguard(inst, state.escaping or attacked_by_player)
     if inst:IsAsleep() then
         inst:DropDuckLoot()
         inst:Remove()
@@ -358,23 +518,33 @@ local function OnDeath(inst, data)
     inst.sg:GoToState("death")
 end
 
-local function Depart(inst, escaped)
+local function Depart(inst, escaped, line, immediate)
     if inst._duck.terminal then
         return
     end
     BeginTerminal(inst, "depart")
+    ReleaseBodyguard(inst, escaped)
     inst.components.health:SetInvincible(true)
     inst.persists = false
     if inst:IsAsleep() then
         inst:Remove()
     else
         inst.entity:SetCanSleep(false)
-        inst.sg:GoToState("depart", escaped)
+        inst.sg:GoToState("depart", { line = line or (escaped and "ESCAPE" or "DEPARTURE"), immediate = immediate })
     end
 end
 
+local function AcceptApology(inst)
+    if GetShopMode(inst) ~= "apology" then
+        return false
+    end
+    Depart(inst, false, "FORGIVEN")
+    Relations.GetWorld():SetRelationship(0, false)
+    return true
+end
+
 local function CanLeaveNaturally(inst)
-    return CanTrade(inst) and Shop.GetTrader(inst) == nil
+    return not inst._duck.farewell and CanTrade(inst) and Shop.GetTrader(inst) == nil
 end
 
 local function LeaveNaturally(inst)
@@ -384,12 +554,14 @@ end
 local function OnTimerDone(inst, data)
     if data.name == ESCAPE_TIMER then
         Depart(inst, true)
+    elseif data.name == FAREWELL_TIMER then
+        Depart(inst, false, nil, true)
     elseif data.name == COIN_TIMER then
         local state = inst._duck
         if state.terminal or state.escaping or state.idle_coins >= cfg.IDLE_COIN_CAP then
             return
         end
-        if not inst:IsAsleep() and inst:CanLeaveNaturally() then
+        if not inst:IsAsleep() and GetShopMode(inst) == "normal" and inst:CanLeaveNaturally() then
             state.idle_coins = state.idle_coins + 1
             DropStack(inst, "ark_item_gold1", 1)
             inst:SayDuckLine("IDLE")
@@ -403,6 +575,8 @@ end
 local function OnSave(inst, data)
     local state = inst._duck
     local attacker = IsVisibleEntity(state.attacker) and state.attacker.GUID or nil
+    local bear = GetBodyguard(inst)
+    local bear_guid = bear ~= nil and bear.persists and bear.GUID or nil
     local now = GetTime()
     data.ark_duck = {
         escaping = state.escaping,
@@ -413,9 +587,22 @@ local function OnSave(inst, data)
         danger_left = math.max(0, state.danger_until - now),
         quack_left = math.max(0, state.next_quack - now),
         home = state.home ~= nil and { state.home:Get() } or nil,
+        bodyguard = bear_guid,
+        bodyguard_issued = state.bodyguard_issued,
+        visitor_managed = inst.visitor_managed,
+        farewell = state.farewell,
+        apology_visit = state.apology_visit,
+        relations = Relations.OnSave(inst),
     }
     Shop.OnSave(inst, data)
-    return attacker ~= nil and { attacker } or nil
+    local refs = {}
+    if attacker ~= nil then
+        refs[#refs + 1] = attacker
+    end
+    if bear_guid ~= nil then
+        refs[#refs + 1] = bear_guid
+    end
+    return refs
 end
 
 local function OnPreLoad(inst, data)
@@ -435,6 +622,11 @@ local function OnLoad(inst, data)
         state.next_quack = now + (saved.quack_left or 0)
         state.panicking = not state.escaping and state.danger_until > now
         state.home = saved.home ~= nil and Vector3(unpack(saved.home)) or nil
+        state.bodyguard_issued = saved.bodyguard_issued or saved.bodyguard ~= nil
+        state.farewell = saved.farewell == true
+        state.apology_visit = saved.apology_visit
+        inst.visitor_managed = saved.visitor_managed == true
+        Relations.OnLoad(inst, saved.relations)
     end
     Shop.OnLoad(inst, data)
     state.loading = false
@@ -452,6 +644,40 @@ local function OnLoadPostPass(inst, newents, data)
     local saved = data ~= nil and data.ark_duck or nil
     local entry = saved ~= nil and saved.attacker ~= nil and newents[saved.attacker] or nil
     inst._duck.attacker = entry ~= nil and entry.entity or nil
+    local bear_entry = saved ~= nil and saved.bodyguard ~= nil and newents[saved.bodyguard] or nil
+    local bear = bear_entry ~= nil and bear_entry.entity or nil
+    if not inst.visitor_managed and bear ~= nil and bear:IsValid() and bear.prefab == "ark_gopnik" then
+        inst._duck.loaded_bodyguard = bear
+    end
+end
+
+local function BeginVisit(inst)
+    local state = inst._duck
+    if state.apology_visit == nil then
+        state.apology_visit = Relations.GetWorld().grudge
+    end
+    Shop.BeginVisit(inst, state.apology_visit)
+    if state.terminal then
+        return
+    end
+    if inst.visitor_managed then
+        local visitor = TheWorld.components.ark_rogue_visitor
+        if visitor ~= nil and visitor.active_duck == inst and state.bodyguard == nil then
+            visitor:AttachBodyguard(inst, false)
+        end
+    else
+        local bear = state.loaded_bodyguard
+        state.loaded_bodyguard = nil
+        if bear ~= nil and bear:IsValid() and not bear.visitor_managed and bear:CanJoinConvoy() then
+            if not bear:IsHired() and bear:GetDuck() ~= inst then
+                bear:BindDuck(inst, false)
+            end
+            SetBodyguard(inst, bear)
+        elseif not state.bodyguard_issued then
+            SetBodyguard(inst, SpawnBodyguard(inst))
+        end
+    end
+    RefreshTrading(inst)
 end
 
 local function fn()
@@ -486,9 +712,23 @@ local function fn()
     inst._duck = {
         escaping = false, panicking = false, danger_until = 0, event_until = 0,
         next_line = 0, next_quack = 0, coin_stage = 0, idle_coins = 0,
+        apology_visit = Relations.GetWorld().grudge,
     }
+    inst._duck.on_bodyguard_removed = function(bear) OnBodyguardRemoved(inst, bear) end
+    inst.visitor_managed = false
     inst.SayDuckLine = SayDuckLine
     inst.GetDuckHunter = GetDuckHunter
+    inst.GetBodyguardThreat = GetBodyguardThreat
+    inst.GetBodyguard = GetBodyguard
+    inst.SetBodyguard = SetBodyguard
+    inst.SpawnBodyguard = SpawnBodyguard
+    inst.OnBodyguardAttacked = OnBodyguardAttacked
+    inst.GetRelationshipStatus = GetRelationshipStatus
+    inst.GetShopMode = GetShopMode
+    inst.CanHireGopnik = CanHireGopnik
+    inst.HireGopnik = HireGopnik
+    inst.AcceptApology = AcceptApology
+    inst.OnWaresPurchased = Relations.OnPurchase
     inst.DropDuckLoot = DropDuckLoot
     inst.CanLeaveNaturally = CanLeaveNaturally
     inst.LeaveNaturally = LeaveNaturally
@@ -499,7 +739,7 @@ local function fn()
     inst.OnEntitySleep = StopScan
     inst.OnEntityWake = StartScan
 
-    inst:AddComponent("inspectable")
+    inst:AddComponent("inspectable").getstatus = GetRelationshipStatus
     inst:AddComponent("colouradder")
     inst:AddComponent("lootdropper")
     local locomotor = inst:AddComponent("locomotor")
@@ -522,6 +762,8 @@ local function fn()
     propagator.acceptsheat = true
 
     inst:AddComponent("timer"):StartTimer(COIN_TIMER, RandomIn(cfg.IDLE_COIN_INTERVAL))
+    Relations.Init(inst)
+    inst:DoTaskInTime(0, BeginVisit)
     Shop.Init(inst)
     inst:SetStateGraph("SGark_duck_lord")
     inst:SetBrain(DuckLordBrain)
@@ -530,7 +772,10 @@ local function fn()
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("epicscare", OnEpicScare)
     inst:ListenForEvent("startfiredamage", OnFireDamage)
+    inst:ListenForEvent("onignite", OnIgnite)
     inst:ListenForEvent("death", OnDeath)
+    inst:ListenForEvent("onremove", OnRemove)
+    inst:ListenForEvent("ark_duck_relationship_changed", function() RefreshTrading(inst) end, TheWorld)
     inst:ListenForEvent("timerdone", OnTimerDone)
     inst:ListenForEvent("controlstart", RefreshTrading)
     inst:ListenForEvent("controlend", RefreshTrading)

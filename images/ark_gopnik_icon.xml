@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Atlas>
+    <Texture filename="ark_gopnik_icon.tex" />
+    <Elements>
+        <Element name="ark_gopnik_icon.tex" u1="0.0078125" u2="0.9921875" v1="0.0078125" v2="0.9921875" />
+        <Element name="ark_gopnik.tex" u1="0.0078125" u2="0.9921875" v1="0.0078125" v2="0.9921875" />
+    </Elements>
+</Atlas>

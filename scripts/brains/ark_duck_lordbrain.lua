@@ -1,6 +1,7 @@
 require("behaviours/faceentity")
 require("behaviours/panic")
 require("behaviours/runaway")
+require("behaviours/standstill")
 require("behaviours/wander")
 
 local Shop = require("ark_duck_lord_shop")
@@ -43,6 +44,7 @@ function DuckLordBrain:OnStart()
             return inst._duck.escaping or inst._duck.panicking
         end, "Panic", Panic(inst)),
         FaceEntity(inst, Shop.GetTrader, IsTradingWith),
+        WhileNode(function() return inst._duck.farewell end, "Say goodbye", StandStill(inst)),
         Wander(inst, GetWanderCenter, cfg.WANDER_RADIUS),
     }, cfg.SENSOR_INTERVAL))
 end

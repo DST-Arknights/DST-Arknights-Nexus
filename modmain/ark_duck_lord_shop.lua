@@ -51,6 +51,28 @@ local function BonusWare(product, price)
     return Ware(product, 1, 1, price, nil, "images/ark_item.xml")
 end
 
+local function Service(name, price, atlas, image, action)
+    local recipe = AddRecipe2(name, { Ingredient("ark_gold", price) }, recipe_tech, {
+        product = "ark_craft_callback",
+        dropitem = true,
+        nounlock = true,
+        limitedamount = true,
+        station_tag = "ark_duck_lord",
+        sg_state = "give",
+        actionstr = action,
+        description = name,
+        atlas = atlas,
+        image = image,
+        canbuild = Shop.CanBuy,
+    })
+    recipe.OnBuiltFn = function(ghost, doer)
+        Shop.OnServiceBuilt(doer, recipe, price)
+    end
+end
+
+Service(Shop.APOLOGY, config.SHOP_APOLOGY_PRICE, "images/ark_item.xml", "ark_item_gold3.tex", "ARK_DUCK_LORD_APOLOGY")
+Service(Shop.HIRE, config.SHOP_HIRE_PRICE, "images/ark_gopnik_icon.xml", "ark_gopnik_icon.tex", "ARK_DUCK_LORD_HIRE")
+
 config.SHOP_WARES = {
     base = {
         Ware("goldnugget", 4, 2, 600),

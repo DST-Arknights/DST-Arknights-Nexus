@@ -1466,8 +1466,8 @@ msgctxt "STRINGS.NAMES.ARK_DUCK_LORD"
 msgid "Duck Lord"
 msgstr "鸭爵"
 
-#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD
-msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD"
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GENERIC
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GENERIC"
 msgid "Quite the hat. I wonder what is in the briefcase."
 msgstr "好气派的礼帽。不知道箱子里装了什么。"
 
@@ -1516,18 +1516,18 @@ msgctxt "STRINGS.ARK_DUCK_LORD.LINES.IDLE.3"
 msgid "Quack! There's a hole in my pocket!"
 msgstr "嘎！这口袋又漏钱了！"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.1
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.1"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.1"
 msgid "Welcome, welcome! Care to see what's in the case?"
 msgstr "老板，来看看箱子里的好货吗？"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.2
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.2"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.2
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.2"
 msgid "Care for a look? Browsing's free!"
 msgstr "老板，来看看好货？看一眼又不收钱！"
 
-#. STRINGS.ARK_DUCK_LORD.LINES.GREETING.3
-msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING.3"
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.3
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_STRANGER.3"
 msgid "Have a look. I might have just what you need."
 msgstr "挑挑看，说不定就有你缺的。"
 
@@ -1625,3 +1625,158 @@ msgstr "收摊喽，回去数钱！"
 msgctxt "STRINGS.ARK_DUCK_LORD.LINES.DEPARTURE.3"
 msgid "Time to rest my feet. See you around!"
 msgstr "该找个地方歇脚了。回见！"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GRUDGE
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.GRUDGE"
+msgid "He hasn't forgotten what happened last time."
+msgstr "他还记着上回那笔账。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.STRANGER
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.STRANGER"
+msgid "A merchant with a very fancy hat."
+msgstr "戴着体面礼帽的行商。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.REGULAR
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.REGULAR"
+msgid "I think he recognizes me now."
+msgstr "看来他已经认得我了。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.TRUSTED
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_DUCK_LORD.TRUSTED"
+msgid "Looks like I've earned his trust."
+msgstr "看来他已经信得过我了。"
+
+#. STRINGS.NAMES.ARK_DUCK_SHOP_APOLOGY
+msgctxt "STRINGS.NAMES.ARK_DUCK_SHOP_APOLOGY"
+msgid "Make Amends"
+msgstr "赔礼和解"
+
+#. STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_APOLOGY
+msgctxt "STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_APOLOGY"
+msgid "Pay to settle your quarrel with the Duck Lord."
+msgstr "付一笔和解金，了结跟鸭爵的旧账。"
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_APOLOGY
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_APOLOGY"
+msgid "Make Amends"
+msgstr "和解"
+
+#. STRINGS.NAMES.ARK_DUCK_SHOP_HIRE_GOPNIK
+msgctxt "STRINGS.NAMES.ARK_DUCK_SHOP_HIRE_GOPNIK"
+msgid "Hire Gopnik"
+msgstr "雇佣高普尼克"
+
+#. STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_HIRE_GOPNIK
+msgctxt "STRINGS.RECIPE_DESC.ARK_DUCK_SHOP_HIRE_GOPNIK"
+msgid "Pay Gopnik for his help in a fight."
+msgstr "雇高普尼克助你一战。"
+
+#. STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_HIRE
+msgctxt "STRINGS.UI.CRAFTING.RECIPEACTION.ARK_DUCK_LORD_HIRE"
+msgid "Hire"
+msgstr "雇佣"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_GRUDGE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_GRUDGE.1"
+msgid "Oh, it's you. Got my settlement money?"
+msgstr "又是你。和解金带了吗？"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_REGULAR.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_REGULAR.1"
+msgid "Back for more? Go on, see what's new."
+msgstr "回头客呀！来看看这趟新到的货。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GREETING_TRUSTED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GREETING_TRUSTED.1"
+msgid "An old friend! Come see what I've brought."
+msgstr "老朋友！来看看我这回带了什么。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T1.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T1.1"
+msgid "For me? Well, thanks!"
+msgstr "给我的？那我就收下啦！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T2.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T2.1"
+msgid "You know my taste! Much obliged."
+msgstr "挺懂我的嘛！多谢老板。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_T3.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_T3.1"
+msgid "Now that's a gift! I'll remember this."
+msgstr "这礼物我喜欢！这份人情我记下了。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_REFUSED.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_REFUSED.1"
+msgid "Keep it. I don't have a use for that."
+msgstr "你留着吧，这个我用不上。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_FULL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_FULL.1"
+msgid "You've given me plenty for today."
+msgstr "今天你送得够多啦。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.GIFT_GRUDGE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.GIFT_GRUDGE.1"
+msgid "A gift won't settle our quarrel. Let's talk business."
+msgstr "礼物抵不了旧账，还是谈谈和解吧。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_NORMAL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_NORMAL.1"
+msgid "Good timing! Thanks for the help."
+msgstr "来得正好！多谢搭把手。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_STRONG.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_STRONG.1"
+msgid "That was a close call. I owe you one!"
+msgstr "差一点就糟了，这份人情我记住了！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_EPIC.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_EPIC.1"
+msgid "You stood up to that brute for me? I'm in your debt!"
+msgstr "你居然帮我挡住了那个大家伙？这回可欠你个大人情！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.RESCUE_FIRE.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.RESCUE_FIRE.1"
+msgid "Whew, that's cooler. Thanks for putting me out!"
+msgstr "呼，可算凉快了。多谢帮我灭火！"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.FORGIVEN.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.FORGIVEN.1"
+msgid "We're square. Let's leave it behind us."
+msgstr "这笔账两清了，往事就翻篇吧。"
+
+#. STRINGS.ARK_DUCK_LORD.LINES.FAREWELL.1
+msgctxt "STRINGS.ARK_DUCK_LORD.LINES.FAREWELL.1"
+msgid "Shop's closing. Gopnik, ready when you are!"
+msgstr "该收摊啦。高普尼克，准备好咱们就走！"
+
+#. STRINGS.NAMES.ARK_GOPNIK
+msgctxt "STRINGS.NAMES.ARK_GOPNIK"
+msgid "Gopnik"
+msgstr "高普尼克"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_GOPNIK
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_GOPNIK"
+msgid "He looks like he can handle trouble."
+msgstr "看得出来，他应付麻烦很有一套。"
+
+#. STRINGS.ARK_GOPNIK.HIRED
+msgctxt "STRINGS.ARK_GOPNIK.HIRED"
+msgid "I'm on the clock. Point me at the trouble."
+msgstr "收钱办事。麻烦在哪儿？"
+
+#. STRINGS.ARK_GOPNIK.REHIRED
+msgctxt "STRINGS.ARK_GOPNIK.REHIRED"
+msgid "New boss already? All right, lead on."
+msgstr "这么快就换老板了？行，你带路。"
+
+#. STRINGS.ARK_GOPNIK.RECALLED
+msgctxt "STRINGS.ARK_GOPNIK.RECALLED"
+msgid "Time's up. I'm heading back."
+msgstr "时间到了，我归队了。"
+
+#. STRINGS.ARK_GOPNIK.RETREAT
+msgctxt "STRINGS.ARK_GOPNIK.RETREAT"
+msgid "I've taken enough hits. Back to Columbia for me."
+msgstr "这身伤够我养一阵了。先回哥伦比亚。"

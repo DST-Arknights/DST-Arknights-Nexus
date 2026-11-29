@@ -1,7 +1,7 @@
 local ENCOUNTERS = {
     {
         id = "ark_duck_lord",
-        prefabs = { "ark_duck_lord" },
+        prefab = "ark_duck_lord",
         GetSettings = function() return TUNING.ARK_DUCK_LORD.VISITOR end,
     },
 }
@@ -13,20 +13,12 @@ local function RandomBetween(range)
 end
 
 local function IsActivePlayer(player)
-    return player:IsValid() and not player:IsInLimbo() and not IsEntityDeadOrGhost(player, true)
+    return player ~= nil and player:IsValid() and not player:IsInLimbo() and not IsEntityDeadOrGhost(player, true)
 end
 
-local function FindSpawnPosition(map, origin, radius, positions)
+local function FindSpawnPosition(map, origin, radius)
     local function IsClear(point)
-        if map:IsPointNearHole(point) or not map:CanCastAtPoint(point, false, false, 1) then
-            return false
-        end
-        for _, other in ipairs(positions) do
-            if distsq(point, other) < 4 then
-                return false
-            end
-        end
-        return true
+        return not map:IsPointNearHole(point) and map:CanCastAtPoint(point, false, false, 1)
     end
 
     for _ = 1, 4 do
@@ -38,6 +30,11 @@ local function FindSpawnPosition(map, origin, radius, positions)
     end
 end
 
+local function CanHostVisit(map, player)
+    return IsActivePlayer(player) and player:GetCurrentPlatform() == nil
+        and map:IsAboveGroundAtPoint(player.Transform:GetWorldPosition())
+end
+
 local function Tick(_, self)
     local now = GetTime()
     local elapsed = now - self.lastupdate
@@ -47,9 +44,16 @@ end
 
 local ArkRogueVisitor = Class(function(self, inst)
     self.inst = inst
-    self.visitors = {}
     self.lastupdate = GetTime()
     self.onvisitorremoved = function(visitor) self:OnVisitorRemoved(visitor) end
+    self.onbearremoved = function(bear) self:OnBearRemoved(bear) end
+    self.onbearinjured = function(_, data)
+        if data ~= nil and self.natural_gopnik ~= nil and data.bear == self.natural_gopnik then
+            self:SetNaturalGopnik(nil)
+            self.inst.components.ark_duck_relationship:AddAffinity(-TUNING.ARK_DUCK_LORD.INJURED_AFFINITY_COST)
+        end
+    end
+    inst:ListenForEvent("ark_gopnik_injured", self.onbearinjured)
     self:ScheduleNext(true)
     self.task = inst:DoPeriodicTask(UPDATE_PERIOD, Tick, UPDATE_PERIOD, self)
 end)
@@ -64,14 +68,75 @@ function ArkRogueVisitor:ScheduleNext(first)
 end
 
 function ArkRogueVisitor:TrackVisitor(visitor)
-    self.visitors[visitor] = true
+    self.active_duck = visitor
+    visitor.visitor_managed = true
     self.inst:ListenForEvent("onremove", self.onvisitorremoved, visitor)
 end
 
 function ArkRogueVisitor:OnVisitorRemoved(visitor)
-    self.visitors[visitor] = nil
-    if next(self.visitors) == nil then
+    if self.active_duck == visitor then
+        self.active_duck = nil
         self:ScheduleNext(false)
+    end
+end
+
+function ArkRogueVisitor:SetNaturalGopnik(bear)
+    local previous = self.natural_gopnik
+    if bear == previous then
+        return
+    end
+    if previous ~= nil then
+        self.inst:RemoveEventCallback("onremove", self.onbearremoved, previous)
+    end
+    self.natural_gopnik = bear
+    if bear ~= nil then
+        bear.visitor_managed = true
+        self.inst:ListenForEvent("onremove", self.onbearremoved, bear)
+    end
+end
+
+function ArkRogueVisitor:OnBearRemoved(bear)
+    if self.natural_gopnik == bear then
+        self:SetNaturalGopnik(nil)
+    end
+end
+
+function ArkRogueVisitor:AttachBodyguard(duck, new_visit)
+    local bear = self.natural_gopnik
+    if bear ~= nil and (not bear:IsValid() or not bear:CanJoinConvoy()) then
+        self:SetNaturalGopnik(nil)
+        bear = nil
+    end
+    if bear == nil and (new_visit or not duck._duck.bodyguard_issued) then
+        bear = duck:SpawnBodyguard()
+        self:SetNaturalGopnik(bear)
+    elseif bear ~= nil and (new_visit or (not bear:IsHired() and bear:GetDuck() ~= duck)) then
+        bear:BindDuck(duck, new_visit)
+    end
+    duck:SetBodyguard(bear)
+end
+
+local function FindVisitPosition(self, map, radius)
+    local bear = self.natural_gopnik
+    local employer = bear ~= nil and bear:IsValid() and bear:GetEmployer() or nil
+    if CanHostVisit(map, employer) then
+        local position = FindSpawnPosition(map, employer:GetPosition(), radius)
+        if position ~= nil then
+            return position
+        end
+    end
+    local players = {}
+    for _, player in ipairs(AllPlayers) do
+        if player ~= employer and CanHostVisit(map, player) then
+            players[#players + 1] = player
+        end
+    end
+    while #players > 0 do
+        local player = table.remove(players, math.random(#players))
+        local position = FindSpawnPosition(map, player:GetPosition(), radius)
+        if position ~= nil then
+            return position
+        end
     end
 end
 
@@ -80,77 +145,33 @@ function ArkRogueVisitor:TrySpawnEncounter()
         return
     end
 
-    local map = self.inst.Map
-    local players = {}
-    for _, player in ipairs(AllPlayers) do
-        if IsActivePlayer(player) and player:GetCurrentPlatform() == nil
-            and map:IsAboveGroundAtPoint(player.Transform:GetWorldPosition()) then
-            table.insert(players, player)
-        end
-    end
-    if #players == 0 then
+    local settings = self.encounter.GetSettings()
+    local position = FindVisitPosition(self, self.inst.Map, settings.SPAWN_RADIUS)
+    if position == nil then
         return
     end
-
-    local settings = self.encounter.GetSettings()
-    local origin = players[math.random(#players)]:GetPosition()
-    local positions = {}
-    for _ in ipairs(self.encounter.prefabs) do
-        local position = FindSpawnPosition(map, origin, settings.SPAWN_RADIUS, positions)
-        if position == nil then
-            return
-        end
-        table.insert(positions, position)
+    local visitor = SpawnPrefab(self.encounter.prefab)
+    if visitor == nil then
+        return
     end
-
-    local spawned = {}
-    for index, prefab in ipairs(self.encounter.prefabs) do
-        local visitor = SpawnPrefab(prefab)
-        if visitor == nil then
-            for _, other in ipairs(spawned) do
-                other:Remove()
-            end
-            return
-        end
-        local position = positions[index]
-        if visitor.Physics ~= nil then
-            visitor.Physics:Teleport(position:Get())
-        else
-            visitor.Transform:SetPosition(position:Get())
-        end
-        table.insert(spawned, visitor)
-    end
-
-    for _, visitor in ipairs(spawned) do
-        self:TrackVisitor(visitor)
-    end
+    visitor.Physics:Teleport(position:Get())
+    self:TrackVisitor(visitor)
+    self:AttachBodyguard(visitor, true)
     self.staytime = RandomBetween(settings.STAY_TIME)
     self.nexttime = nil
 
     local nearby = {}
     for _, player in ipairs(AllPlayers) do
-        if IsActivePlayer(player) then
-            for _, position in ipairs(positions) do
-                if player:GetDistanceSqToPoint(position) <= settings.ANNOUNCE_RADIUS ^ 2 then
-                    table.insert(nearby, player)
-                    break
-                end
-            end
+        if IsActivePlayer(player) and player:GetDistanceSqToPoint(position) <= settings.ANNOUNCE_RADIUS ^ 2 then
+            table.insert(nearby, player)
         end
     end
     self.inst:PushEvent("ark_rogue_visitor_arrived", { encounter = self.encounter.id, players = nearby })
 end
 
 function ArkRogueVisitor:CanLeave()
-    if self.departing then
-        return false
-    end
-    for visitor in pairs(self.visitors) do
-        if not visitor:IsValid() or (visitor.CanLeaveNaturally ~= nil and not visitor:CanLeaveNaturally()) then
-            return false
-        end
-    end
-    return true
+    local visitor = self.active_duck
+    return not self.departing and visitor ~= nil and visitor:IsValid() and visitor:CanLeaveNaturally()
 end
 
 function ArkRogueVisitor:LongUpdate(dt)
@@ -172,13 +193,7 @@ function ArkRogueVisitor:Update(dt)
         end
     elseif can_leave and self.staytime <= 0 then
         self.departing = true
-        for visitor in pairs(self.visitors) do
-            if visitor.LeaveNaturally ~= nil then
-                visitor:LeaveNaturally()
-            else
-                visitor:Remove()
-            end
-        end
+        self.active_duck:LeaveNaturally()
     end
 end
 
@@ -192,24 +207,34 @@ function ArkRogueVisitor:SpawnSoon(seconds)
 end
 
 function ArkRogueVisitor:GetDebugString()
+    local relationship = self.inst.components.ark_duck_relationship
+    local bear = self.natural_gopnik
+    local employer = bear ~= nil and bear:IsValid() and bear:GetEmployer() or nil
+    local details = string.format(" affinity=%d grudge=%s bodyguard=%s employer=%s",
+        relationship.affinity, tostring(relationship.grudge), tostring(bear), tostring(employer))
     if self.nexttime ~= nil then
-        return string.format("%s arrives in %.1fs", self.encounter.id, self.nexttime)
+        return string.format("%s arrives in %.1fs", self.encounter.id, self.nexttime) .. details
     end
     return string.format("%s stays %.1fs%s", self.encounter.id, self.staytime,
-        self:CanLeave() and "" or " (paused)")
+        self:CanLeave() and "" or " (paused)") .. details
+end
+
+local function PersistentGUID(inst)
+    return inst ~= nil and inst:IsValid() and inst.persists and inst.GUID or nil
 end
 
 function ArkRogueVisitor:OnSave()
-    local data = { encounter = self.encounter.id, nexttime = self.nexttime, staytime = self.staytime }
-    if self.staytime ~= nil then
-        data.visitors = {}
-        for visitor in pairs(self.visitors) do
-            if visitor:IsValid() and visitor.persists then
-                table.insert(data.visitors, visitor.GUID)
-            end
-        end
+    local duck = PersistentGUID(self.active_duck)
+    local bear = PersistentGUID(self.natural_gopnik)
+    local refs = {}
+    if duck ~= nil then
+        refs[#refs + 1] = duck
     end
-    return data, data.visitors
+    if bear ~= nil then
+        refs[#refs + 1] = bear
+    end
+    return { encounter = self.encounter.id, nexttime = self.nexttime, staytime = self.staytime,
+        active_duck = duck, natural_gopnik = bear }, refs
 end
 
 function ArkRogueVisitor:OnLoad(data)
@@ -226,28 +251,29 @@ function ArkRogueVisitor:OnLoad(data)
 end
 
 function ArkRogueVisitor:LoadPostPass(newents, data)
-    if data.visitors == nil then
-        return
+    local bear_entry = data.natural_gopnik ~= nil and newents[data.natural_gopnik] or nil
+    local bear = bear_entry ~= nil and bear_entry.entity or nil
+    if bear ~= nil and bear:IsValid() and bear.prefab == "ark_gopnik" then
+        self:SetNaturalGopnik(bear)
     end
-    for _, guid in ipairs(data.visitors) do
-        local visitor = newents[guid] and newents[guid].entity
-        if visitor ~= nil and visitor:IsValid() and visitor.persists
-            and table.contains(self.encounter.prefabs, visitor.prefab) then
-            self:TrackVisitor(visitor)
-        end
-    end
-    if next(self.visitors) ~= nil then
+    local guid = data.active_duck or (data.visitors ~= nil and data.visitors[1]) -- Step 1 save format.
+    local entry = guid ~= nil and newents[guid] or nil
+    local visitor = entry ~= nil and entry.entity or nil
+    if visitor ~= nil and visitor:IsValid() and visitor.persists and visitor.prefab == self.encounter.prefab then
+        self:TrackVisitor(visitor)
         self.staytime = data.staytime or 0
         self.nexttime = nil
-    else
+    elseif data.staytime ~= nil then
         self:ScheduleNext(false)
     end
 end
 
 function ArkRogueVisitor:OnRemoveFromEntity()
     self.task:Cancel()
-    for visitor in pairs(self.visitors) do
-        self.inst:RemoveEventCallback("onremove", self.onvisitorremoved, visitor)
+    self.inst:RemoveEventCallback("ark_gopnik_injured", self.onbearinjured)
+    self:SetNaturalGopnik(nil)
+    if self.active_duck ~= nil then
+        self.inst:RemoveEventCallback("onremove", self.onvisitorremoved, self.active_duck)
     end
 end
 

@@ -1,5 +1,6 @@
 local NoStagger = require("ark_lambda_no_stagger")
 local Ally = require("ark_ally_utils")
+local Targeting = require("ark_targeting")
 local FIND_MUST_TAGS = { "_combat", "_health" }
 local FIND_CANT_TAGS = {
     "INLIMBO", "invisible", "notarget", "debugnoattack", "player", "playerghost", "ghost",
@@ -339,6 +340,14 @@ function ArkLambdaDefense:_HasCombatRelation(target)
     return self._playertargets[target] == true or victim == self.inst or IsProtectedUnit(victim)
 end
 
+local threat_opts = {
+    threat = function(inst, target)
+        local defense = inst.components.ark_lambda_defense
+        return defense:_HasCombatRelation(target)
+            or defense._threats[target] ~= nil and GetTime() < defense._threats[target]
+    end,
+}
+
 function ArkLambdaDefense:IsValidTarget(target)
     if target == nil or target == self.inst or not target:IsValid() or target.Transform == nil
         or target:HasAnyTag(unpack(FIND_CANT_TAGS)) or not target.entity:IsVisible()
@@ -348,17 +357,12 @@ function ArkLambdaDefense:IsValidTarget(target)
         or Ally.IsPlayerAlly(target) then
         return false
     end
-    local combat = self.inst.components.combat
-    if combat == nil or not combat:CanTarget(target) then
-        return false
-    end
     local x, _, z = self.inst.Transform:GetWorldPosition()
     local tx, _, tz = target.Transform:GetWorldPosition()
     if (tx-x)*(tx-x)+(tz-z)*(tz-z) > self.range*self.range then
         return false
     end
-    return self:_HasCombatRelation(target)
-        or self._threats[target] ~= nil and GetTime() < self._threats[target]
+    return Targeting.CanAutoTarget(self.inst, target, threat_opts)
 end
 
 function ArkLambdaDefense:_ApplySlow(target)
@@ -510,7 +514,9 @@ function ArkLambdaDefense:Scan()
             if self.enabled and not self.resourceblocked and not self._removed and self:IsValidTarget(target) then
                 NoStagger.Prepare(target)
                 combat:DoAttack(target)
-                self:_ApplySlow(target)
+                if Targeting.CanHit(self.inst, target) then
+                    self:_ApplySlow(target)
+                end
                 attacked = true
             end
         end

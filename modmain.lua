@@ -7,7 +7,7 @@ modimport('modmain/ark_crash_report')
 
 PrefabFiles = { "ark_item", "ark_workshop", 'ark_training_room',
   'ark_portable_supply', 'ark_portable_supply_range', 'ark_supply_charge_number', "area_target_selector", "map_target_selector", "ark_reticules", "sympathetic_pendant", "sympathetic_pendant_light", "ark_buff",
-  "armor_construct", 'ark_craft_callback', 'ark_lambda_command_center', 'ark_lambda_fx', 'ark_duck_lord' }
+  "armor_construct", 'ark_craft_callback', 'ark_lambda_command_center', 'ark_lambda_fx', 'ark_duck_lord', 'ark_gopnik' }
 
 Assets = {
   Asset("SHADER", "shaders/border_radius.ksh"),
@@ -21,6 +21,8 @@ Assets = {
   Asset("ATLAS", "images/map_icons/ark_training_room.xml"),
   Asset("ATLAS", "images/ark_duck_lord_prototyper.xml"),
   Asset("ATLAS", "images/map_icons/ark_duck_lord.xml"),
+  Asset("ATLAS", "images/ark_gopnik_icon.xml"),
+  Asset("ATLAS", "images/map_icons/ark_gopnik.xml"),
   Asset("ATLAS", "images/emoticon_btn.xml"),
   Asset("ATLAS", "images/ark_emoticon.xml"),
   Asset("ATLAS", "images/ark_elite.xml"),
@@ -33,9 +35,12 @@ Assets = {
   Asset("FILE", "sound/ark_lambda.fsb"),
   Asset("SOUNDPACKAGE", "sound/ark_duck_lord.fev"),
   Asset("FILE", "sound/ark_duck_lord.fsb"),
+  Asset("SOUNDPACKAGE", "sound/ark_gopnik.fev"),
+  Asset("FILE", "sound/ark_gopnik.fsb"),
 }
 
 AddMinimapAtlas("images/map_icons/ark_duck_lord.xml")
+AddMinimapAtlas("images/map_icons/ark_gopnik.xml")
 
 AddReplicableComponent("ark_skill")
 AddReplicableComponent("ark_currency")
@@ -203,5 +208,6 @@ DefineNetState("ark_buff_icon", {
 GLOBAL.ARK_ITEM_PACKAGE_LOADED = true
 
 modimport('modmain/ark_lambda_command_center')
+modimport('modmain/ark_gopnik')
 modimport('modmain/ark_duck_lord')
 modimport('modmain/ark_duck_lord_shop')

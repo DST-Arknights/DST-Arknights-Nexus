@@ -1,3 +1,4 @@
+GLOBAL.ArkTargeting = require("ark_targeting")
 
 local function Chronological(a, b)
 	return a.time < b.time
