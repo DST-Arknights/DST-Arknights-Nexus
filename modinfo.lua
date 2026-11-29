@@ -8,39 +8,37 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.12.7"
+version = "2.13.0"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.13.0 (2026-11-29)
+- Meet the Duck Lord, a traveling merchant who sells limited supplies for LMD. Earn his trust by trading, giving gifts, or coming to his aid.
+- Earn the Duck Lord's trust to hire Gopnik, whose ground slam can stun nearby enemies.
+- The Duck Lord and Gopnik have gold- and red-bordered map icons, respectively.
+- Updated ally detection for Gopnik's area attacks and the Lambda Command Center's defense.
+---
 v2.12.7 (2026-11-28)
 - The λ Command Center's range indicator now has distinct visuals for standby, attack, and insufficient resources, with smooth transitions.
 - Fixed multiplayer confirmation and cancellation for area and map targeting, as well as conflicts with other area abilities.
 - Fixed issues with skill descriptions, default hotkeys, elite promotion recipe unlocks, and experience bar animations.
 - Fixed buff icon grouping and refreshes, lingering Sympathetic Pendant effects, and equipment enhancement accepting invalid materials.
 - Fixed mixed text and emotes in chat history, and emote sound issues on dedicated servers.
----
-v2.12.6 (2026-11-24)
-- The λ Command Center is now listed in the Structures and Magic crafting categories.
-- Fixed skill and talent state restoration and cleanup when loading saves, changing slot capacity, or removing them.
-- Fixed attack speed changes affecting other players and incorrect collision and movement restoration after flight.
-- Fixed M3 Cocoon Armor health exchange calculations and Sympathetic Pendant emotion and resonance saving.
-- Fixed interaction and display issues with hotkey capture, target selection, chat emoticons, and UI animations.
 ]]
 
 local UPDATE_ZH = [[
+v2.13.0 (2026-11-29)
+- 新增流动商人鸭爵，可用龙门币购买限量物资。交易、赠礼或救援能积累信任。
+- 取得鸭爵信任后，可雇佣高普尼克协战。他的捶地攻击可震晕附近的敌人。
+- 鸭爵和高普尼克的小地图头像分别使用金色和红色描边。
+- 统一友军判定，避免高普尼克的范围攻击和 λ 指挥中心的协防误伤玩家友方单位。
+---
 v2.12.7 (2026-11-28)
 - 优化 λ 指挥中心的范围圈，为警戒、攻击和资源不足状态加上不同的显示效果与平滑过渡。
 - 修复联机时区域和地图目标选择的确认与取消问题，以及与其他范围技能的冲突。
 - 修复技能说明、默认快捷键、精英化配方解锁和经验条动画的问题。
 - 修复增益图标分组与刷新、共感项坠效果残留，以及无效材料触发装备强化的问题。
 - 修复聊天历史中文本与表情的混排，以及专用服务器上的表情音效问题。
----
-v2.12.6 (2026-11-24)
-- λ 指挥中心现可在建筑与魔法制作分类中找到。
-- 修复技能与天赋在读档、容量变化和移除时的状态恢复与清理问题。
-- 修复玩家间攻速相互影响，以及飞行结束后碰撞与移动状态恢复异常的问题。
-- 修复 M3茧甲生命交换结算，以及情绪徽章的情绪和共鸣保存问题。
-- 修复快捷键录制、目标选择、聊天表情及界面动画的交互与显示问题。
 ]]
 
 description = T({

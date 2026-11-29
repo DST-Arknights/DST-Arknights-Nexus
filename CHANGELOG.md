@@ -1,4 +1,16 @@
 # 版本更新记录
+## v2.13.0 (2026-11-29)
+
+- 新增流动商人鸭爵，可用龙门币购买限量物资。交易、赠礼或救援能积累信任。
+- 取得鸭爵信任后，可雇佣高普尼克协战。他的捶地攻击可震晕附近的敌人。
+- 鸭爵和高普尼克的小地图头像分别使用金色和红色描边。
+- 统一友军判定，避免高普尼克的范围攻击和 λ 指挥中心的协防误伤玩家友方单位。
+---
+- Meet the Duck Lord, a traveling merchant who sells limited supplies for LMD. Earn his trust by trading, giving gifts, or coming to his aid.
+- Earn the Duck Lord's trust to hire Gopnik, whose ground slam can stun nearby enemies.
+- The Duck Lord and Gopnik have gold- and red-bordered map icons, respectively.
+- Updated ally detection for Gopnik's area attacks and the Lambda Command Center's defense.
+
 ## v2.12.7 (2026-11-28)
 
 - 优化 λ 指挥中心的范围圈，为警戒、攻击和资源不足状态加上不同的显示效果与平滑过渡。
