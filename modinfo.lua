@@ -8,37 +8,33 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.13.0"
+version = "2.13.1"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.13.1 (2026-12-01)
+- Left-clicking the Duck Lord with a weapon equipped now opens his shop when he is trading. You can still force an attack.
+- After the Duck Lord sells out of regular goods, he waits for any ongoing trade to finish and leaves within 15 seconds.
+- The Duck Lord first visits after 4.5–7.5 in-game days and returns every 6–12 in-game days.
+---
 v2.13.0 (2026-11-29)
 - Meet the Duck Lord, a traveling merchant who sells limited supplies for LMD. Earn his trust by trading, giving gifts, or coming to his aid.
 - Earn the Duck Lord's trust to hire Gopnik, whose ground slam can stun nearby enemies.
 - The Duck Lord and Gopnik have gold- and red-bordered map icons, respectively.
 - Updated ally detection for Gopnik's area attacks and the Lambda Command Center's defense.
----
-v2.12.7 (2026-11-28)
-- The λ Command Center's range indicator now has distinct visuals for standby, attack, and insufficient resources, with smooth transitions.
-- Fixed multiplayer confirmation and cancellation for area and map targeting, as well as conflicts with other area abilities.
-- Fixed issues with skill descriptions, default hotkeys, elite promotion recipe unlocks, and experience bar animations.
-- Fixed buff icon grouping and refreshes, lingering Sympathetic Pendant effects, and equipment enhancement accepting invalid materials.
-- Fixed mixed text and emotes in chat history, and emote sound issues on dedicated servers.
 ]]
 
 local UPDATE_ZH = [[
+v2.13.1 (2026-12-01)
+- 修复持武器时左键误打鸭爵的问题。商店开放时普通左键优先交易，仍可强制攻击。
+- 鸭爵的普通商品售罄后，等当前交易结束，最多再停留 15 秒。
+- 鸭爵首次来访改为 4.5–7.5 个游戏日后，之后每隔 6–12 个游戏日回访。
+---
 v2.13.0 (2026-11-29)
 - 新增流动商人鸭爵，可用龙门币购买限量物资。交易、赠礼或救援能积累信任。
 - 取得鸭爵信任后，可雇佣高普尼克协战。他的捶地攻击可震晕附近的敌人。
 - 鸭爵和高普尼克的小地图头像分别使用金色和红色描边。
 - 统一友军判定，避免高普尼克的范围攻击和 λ 指挥中心的协防误伤玩家友方单位。
----
-v2.12.7 (2026-11-28)
-- 优化 λ 指挥中心的范围圈，为警戒、攻击和资源不足状态加上不同的显示效果与平滑过渡。
-- 修复联机时区域和地图目标选择的确认与取消问题，以及与其他范围技能的冲突。
-- 修复技能说明、默认快捷键、精英化配方解锁和经验条动画的问题。
-- 修复增益图标分组与刷新、共感项坠效果残留，以及无效材料触发装备强化的问题。
-- 修复聊天历史中文本与表情的混排，以及专用服务器上的表情音效问题。
 ]]
 
 description = T({

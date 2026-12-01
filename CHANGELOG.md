@@ -1,4 +1,14 @@
 # 版本更新记录
+## v2.13.1 (2026-12-01)
+
+- 修复持武器时左键误打鸭爵的问题。商店开放时普通左键优先交易，仍可强制攻击。
+- 鸭爵的普通商品售罄后，等当前交易结束，最多再停留 15 秒。
+- 鸭爵首次来访改为 4.5–7.5 个游戏日后，之后每隔 6–12 个游戏日回访。
+---
+- Left-clicking the Duck Lord with a weapon equipped now opens his shop when he is trading. You can still force an attack.
+- After the Duck Lord sells out of regular goods, he waits for any ongoing trade to finish and leaves within 15 seconds.
+- The Duck Lord first visits after 4.5–7.5 in-game days and returns every 6–12 in-game days.
+
 ## v2.13.0 (2026-11-29)
 
 - 新增流动商人鸭爵，可用龙门币购买限量物资。交易、赠礼或救援能积累信任。
