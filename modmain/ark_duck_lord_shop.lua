@@ -15,6 +15,25 @@ AddPrototyperDef("ark_duck_lord", {
     filter_text = STRINGS.UI.CRAFTING_FILTERS.ARK_DUCK_LORD,
 })
 
+AddComponentPostInit("playeractionpicker", function(picker)
+    ArkHookFunction(picker, "GetLeftClickActions", function(next, self, position, target, ...)
+        local actions = next(self, position, target, ...)
+        local action = actions[1]
+        if target ~= nil and target.prefab == "ark_duck_lord" and action ~= nil
+            and action.action == ACTIONS.ATTACK and action.target == target
+            and self.inst.replica.inventory:GetActiveItem() == nil
+            and not self.inst.components.playercontroller:IsControlPressed(CONTROL_FORCE_ATTACK) then
+            -- Equipped weapon actions can bypass the scene actions from the open shop.
+            for _, scene_action in ipairs(self:GetSceneActions(target)) do
+                if scene_action.action == ACTIONS.OPEN_CRAFTING then
+                    return { scene_action }
+                end
+            end
+        end
+        return actions
+    end)
+end)
+
 config.SHOP_BASE_COUNT = 2
 config.SHOP_ADVANCED_COUNT = 2
 config.SHOP_EXTRA_RARE_CHANCE = .35

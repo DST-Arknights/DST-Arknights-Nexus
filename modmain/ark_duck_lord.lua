@@ -75,10 +75,11 @@ TUNING.ARK_DUCK_LORD = {
         SALE = "ark_duck_lord/sfx/d_avg_goldcoin",
     },
     VISITOR = {
-        FIRST_DAYS = { 3, 5 },
-        RETURN_DAYS = { 4, 8 },
+        FIRST_DAYS = { 4.5, 7.5 },
+        RETURN_DAYS = { 6, 12 },
         SPAWN_RADIUS = { 24, 36 },
         STAY_TIME = { 720, 960 },
+        SOLD_OUT_STAY_TIME = 15,
         RETRY_TIME = 30,
         ANNOUNCE_RADIUS = 48,
     },

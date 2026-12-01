@@ -133,6 +133,10 @@ local function HasWares(inst)
     return false
 end
 
+function Shop.IsSoldOut(inst)
+    return inst._duck_shop_ready and inst:GetShopMode() == "normal" and not HasWares(inst)
+end
+
 local function OnTurnOn(inst)
     inst.components.locomotor:Stop()
     if inst._duck_shop_mode ~= "farewell" then

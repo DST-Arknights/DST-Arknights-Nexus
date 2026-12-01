@@ -1,3 +1,5 @@
+local Shop = require("ark_duck_lord_shop")
+
 local ENCOUNTERS = {
     {
         id = "ark_duck_lord",
@@ -178,6 +180,9 @@ function ArkRogueVisitor:LongUpdate(dt)
     if self.nexttime ~= nil then
         self.nexttime = math.max(0, self.nexttime - dt)
     elseif self:CanLeave() then
+        if Shop.IsSoldOut(self.active_duck) then
+            self.staytime = math.min(self.staytime, self.encounter.GetSettings().SOLD_OUT_STAY_TIME)
+        end
         self.staytime = math.max(0, self.staytime - dt)
         return true
     end
