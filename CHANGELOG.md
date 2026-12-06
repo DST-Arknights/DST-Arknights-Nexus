@@ -1,4 +1,14 @@
 # 版本更新记录
+## v2.13.2 (2026-12-07)
+
+- 修复开启延迟补偿时，飞行经过卵石路、蛛网、蜂蜜或船只等地形时出现移速不同步、位置回退或异常吸附的问题。
+- 修复飞行时在击退、传送、坐下等状态后碰撞失效，以及静止降落到海面或虚空时不触发落水的问题。
+- 调整鸭爵在记仇状态下的回访间隔（按两轮返场周期顺延），并修复接受赔礼后关系重置时机的问题。
+---
+- Fixed movement speed desync, rubberbanding, and unintended boat attachment while flying over cobblestone roads, webbing, honey trails, or boats with lag compensation enabled.
+- Fixed flight collision being overwritten after states such as knockback, teleporting, or sitting, and fixed landing while stationary over ocean or void not triggering drowning.
+- Extended the Duck Lord's return interval while holding a grudge to two return cycles, and fixed relationship reset timing when accepting an apology.
+
 ## v2.13.1 (2026-12-01)
 
 - 修复持武器时左键误打鸭爵的问题。商店开放时普通左键优先交易，仍可强制攻击。

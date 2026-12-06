@@ -8,33 +8,31 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.13.1"
+version = "2.13.2"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.13.2 (2026-12-07)
+- Fixed movement speed desync, rubberbanding, and unintended boat attachment while flying over cobblestone roads, webbing, honey trails, or boats with lag compensation enabled.
+- Fixed flight collision being overwritten after states such as knockback, teleporting, or sitting, and fixed landing while stationary over ocean or void not triggering drowning.
+- Extended the Duck Lord's return interval while holding a grudge to two return cycles, and fixed relationship reset timing when accepting an apology.
+---
 v2.13.1 (2026-12-01)
 - Left-clicking the Duck Lord with a weapon equipped now opens his shop when he is trading. You can still force an attack.
 - After the Duck Lord sells out of regular goods, he waits for any ongoing trade to finish and leaves within 15 seconds.
 - The Duck Lord first visits after 4.5–7.5 in-game days and returns every 6–12 in-game days.
----
-v2.13.0 (2026-11-29)
-- Meet the Duck Lord, a traveling merchant who sells limited supplies for LMD. Earn his trust by trading, giving gifts, or coming to his aid.
-- Earn the Duck Lord's trust to hire Gopnik, whose ground slam can stun nearby enemies.
-- The Duck Lord and Gopnik have gold- and red-bordered map icons, respectively.
-- Updated ally detection for Gopnik's area attacks and the Lambda Command Center's defense.
 ]]
 
 local UPDATE_ZH = [[
+v2.13.2 (2026-12-07)
+- 修复开启延迟补偿时，飞行经过卵石路、蛛网、蜂蜜或船只等地形时出现移速不同步、位置回退或异常吸附的问题。
+- 修复飞行时在击退、传送、坐下等状态后碰撞失效，以及静止降落到海面或虚空时不触发落水的问题。
+- 调整鸭爵在记仇状态下的回访间隔（按两轮返场周期顺延），并修复接受赔礼后关系重置时机的问题。
+---
 v2.13.1 (2026-12-01)
 - 修复持武器时左键误打鸭爵的问题。商店开放时普通左键优先交易，仍可强制攻击。
 - 鸭爵的普通商品售罄后，等当前交易结束，最多再停留 15 秒。
 - 鸭爵首次来访改为 4.5–7.5 个游戏日后，之后每隔 6–12 个游戏日回访。
----
-v2.13.0 (2026-11-29)
-- 新增流动商人鸭爵，可用龙门币购买限量物资。交易、赠礼或救援能积累信任。
-- 取得鸭爵信任后，可雇佣高普尼克协战。他的捶地攻击可震晕附近的敌人。
-- 鸭爵和高普尼克的小地图头像分别使用金色和红色描边。
-- 统一友军判定，避免高普尼克的范围攻击和 λ 指挥中心的协防误伤玩家友方单位。
 ]]
 
 description = T({
