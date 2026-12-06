@@ -255,20 +255,7 @@ function Shop.OnSave(inst, data)
     data.duck_shop_spent = inst._duck_shop_spent
 end
 
-local function PruneRemovedWares(station)
-    local removed = {}
-    for _, name in ipairs(station:GetRecipes()) do
-        if not IsService(name) and AllRecipes[name] == nil then
-            removed[#removed + 1] = name
-        end
-    end
-    for _, name in ipairs(removed) do
-        station:ForgetRecipe(name)
-    end
-end
-
 function Shop.OnLoad(inst, data)
-    PruneRemovedWares(inst.components.craftingstation)
     if data ~= nil then
         -- CraftingStation:OnLoad has restored the saved list and limits already.
         inst._duck_shop_ready = data.duck_shop_ready or HasWares(inst)
