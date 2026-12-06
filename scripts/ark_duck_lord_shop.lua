@@ -32,9 +32,6 @@ local function RollStock(station)
     AddWares(station, wares.advanced, config.SHOP_ADVANCED_COUNT)
     AddWares(station, wares.rare, math.random() < config.SHOP_EXTRA_RARE_CHANCE and 2 or 1)
     AddWares(station, wares.seasonal[TheWorld.state.season] or wares.seasonal.autumn, 1)
-    if math.random() < config.SHOP_BONUS_CHANCE then
-        AddWares(station, wares.bonus, 1)
-    end
 end
 
 local function CanTradeWith(inst, doer)
@@ -126,7 +123,7 @@ end
 
 local function HasWares(inst)
     for _, name in ipairs(inst.components.craftingstation:GetRecipes()) do
-        if not IsService(name) then
+        if not IsService(name) and AllRecipes[name] ~= nil then
             return true
         end
     end
@@ -258,7 +255,20 @@ function Shop.OnSave(inst, data)
     data.duck_shop_spent = inst._duck_shop_spent
 end
 
+local function PruneRemovedWares(station)
+    local removed = {}
+    for _, name in ipairs(station:GetRecipes()) do
+        if not IsService(name) and AllRecipes[name] == nil then
+            removed[#removed + 1] = name
+        end
+    end
+    for _, name in ipairs(removed) do
+        station:ForgetRecipe(name)
+    end
+end
+
 function Shop.OnLoad(inst, data)
+    PruneRemovedWares(inst.components.craftingstation)
     if data ~= nil then
         -- CraftingStation:OnLoad has restored the saved list and limits already.
         inst._duck_shop_ready = data.duck_shop_ready or HasWares(inst)

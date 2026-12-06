@@ -6,6 +6,8 @@
 
 接受提需求, 合理采纳, 欢迎提交PR
 
+面向 Wiki 维护者与自动文档工具的官方编排说明，见 [WIKI_GUIDE.md](WIKI_GUIDE.md)。
+
 ## 接入模组状况
 
 <img src="docs/images/modicon/ling.png" alt="令" width="64" height="64">

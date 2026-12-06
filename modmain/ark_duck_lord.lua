@@ -56,7 +56,6 @@ TUNING.ARK_DUCK_LORD = {
         } },
         { points = 8, gold = { 800, 1200 }, items = {
             "redgem", "bluegem", "purplegem", "livinglog", "moonrocknugget", "tentaclespots", "walrus_tusk",
-            "ark_item_mtl_sl_g4", "ark_item_mtl_sl_boss4", "ark_item_mtl_sl_ds", "ark_item_mtl_sl_bn", "ark_item_mtl_sl_pp",
         } },
         { points = 18, gold = { 2500, 4000 }, items = {
             "yellowgem", "greengem", "orangegem", "thulecite", "deerclops_eyeball", "bearger_fur", "dragon_scales",

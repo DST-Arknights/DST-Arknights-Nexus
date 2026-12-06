@@ -37,7 +37,6 @@ end)
 config.SHOP_BASE_COUNT = 2
 config.SHOP_ADVANCED_COUNT = 2
 config.SHOP_EXTRA_RARE_CHANCE = .35
-config.SHOP_BONUS_CHANCE = .35
 config.SHOP_PRICES = {}
 
 -- Like wanderingtradershop_*, wares are unlocked by the station's live stock.
@@ -64,10 +63,6 @@ local function Ware(product, count, limit, price, weight, atlas)
         canbuild = Shop.CanBuy,
     })
     return { product = product, recipe = recipe, limit = limit, weight = weight or 1 }
-end
-
-local function BonusWare(product, price)
-    return Ware(product, 1, 1, price, nil, "images/ark_item.xml")
 end
 
 local function Service(name, price, atlas, image, action)
@@ -134,12 +129,5 @@ config.SHOP_WARES = {
             Ware("nitre", 6, 2, 700),
             Ware("ice", 8, 2, 500),
         },
-    },
-    bonus = {
-        BonusWare("ark_item_mtl_sl_g4", 1800),
-        BonusWare("ark_item_mtl_sl_boss4", 2400),
-        BonusWare("ark_item_mtl_sl_ds", 4500),
-        BonusWare("ark_item_mtl_sl_bn", 4500),
-        BonusWare("ark_item_mtl_sl_pp", 4500),
     },
 }

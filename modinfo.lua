@@ -1,3 +1,4 @@
+-- [Wiki / 文档编排说明] 面向 Wiki 维护者与自动文档整理工具的官方编排指引见项目根目录 WIKI_GUIDE.md
 -- 对不支持的语言兜底到英文（DST 原版 ChooseTranslationTable 只回退到 tbl[1]，
 -- 但我们用字典键值而非数字索引，非 en/zh 语言会返回 nil 导致崩溃）
 local function T(tbl)
