@@ -1,4 +1,10 @@
 # 版本更新记录
+## v2.13.3 (2026-12-07)
+
+- 移除鸭爵商店与赠礼中的内置方舟养成材料，并兼容清理旧存档中残留的对应商品。
+---
+- Removed built-in Arknights upgrade materials from the Duck Lord's shop and gift list, with cleanup for legacy saves.
+
 ## v2.13.2 (2026-12-07)
 
 - 修复开启延迟补偿时，飞行经过卵石路、蛛网、蜂蜜或船只等地形时出现移速不同步、位置回退或异常吸附的问题。
