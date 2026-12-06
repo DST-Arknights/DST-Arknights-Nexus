@@ -18,6 +18,11 @@ local function IsAirborne(inst)
     return replica ~= nil and replica:IsAirborne()
 end
 
+local function HasFlyingPhysics(inst)
+    local replica = inst.replica and inst.replica.ark_flyer
+    return replica ~= nil and replica:HasFlyingPhysics()
+end
+
 -- 冰面滑倒由 slipperyfeet 累积滑倒值触发，与物理碰撞无关。
 -- 飞行时通过原接口清零，避免触发 feetslipped 或把累积值带到落地后。
 AddComponentPostInit("slipperyfeet", function(cmp)
@@ -39,15 +44,12 @@ AddPlayerPostInit(function(inst)
 
     -- 原生 run_start/run 状态的时间线会调用 PlayFootstep。
     -- 飞行时直接拦截默认脚步音，结束飞行后仍恢复原处理逻辑。
-    local old_footstepoverridefn = inst.footstepoverridefn
-    if old_footstepoverridefn ~= nil then
-        inst.footstepoverridefn = function(volume, ispredicted)
-            if IsAirborne(inst) then
-                return true
-            end
-            return old_footstepoverridefn(volume, ispredicted)
+    ArkHookFunction(inst, "footstepoverridefn", function(next, player, volume, ispredicted)
+        if IsAirborne(player) then
+            return true
         end
-    end
+        return next(player, volume, ispredicted)
+    end)
 end)
 
 local function RefreshClientFlyer(inst)
@@ -57,27 +59,55 @@ local function RefreshClientFlyer(inst)
     end
 end
 
--- 移动会重新设置 SetMotorVel，垂直分量被覆盖导致高度掉落。
--- 飞行中的角色在 RunForward 后再次调用 DriveHeight 维持高度（参考伊蕾娜模组）。
-AddComponentPostInit("locomotor", function(cmp)
-    local RunForward = cmp.RunForward
-    cmp.RunForward = function(self, ...)
-        RunForward(self, ...)
-        local flyer = self.inst.components and self.inst.components.ark_flyer
-        if flyer and flyer:IsAirborne() then
-            flyer:DriveHeight()
-        else
-            local replica = self.inst.replica and self.inst.replica.ark_flyer
-            if replica and replica:IsAirborne() then
-                replica:DriveHeight()
-            end
+local function DriveAirborneHeight(inst)
+    local flyer = inst.components and inst.components.ark_flyer
+    if flyer and flyer:IsAirborne() then
+        flyer:DriveHeight()
+    else
+        local replica = inst.replica and inst.replica.ark_flyer
+        if replica and replica:IsAirborne() then
+            replica:DriveHeight()
         end
     end
+end
+
+-- 移动（RunForward/WalkForward/OnUpdate 均走 SetMotorSpeed）及平移转向会重置 SetMotorVel，
+-- 垂直分量被覆盖导致高度掉落；飞行中的角色在设速后再次调用 DriveHeight 维持高度。
+AddComponentPostInit("locomotor", function(cmp)
+    ArkHookFunction(cmp, "SetMotorSpeed", function(next, self, ...)
+        next(self, ...)
+        DriveAirborneHeight(self.inst)
+    end)
+
+    ArkHookFunction(cmp, "OnStrafeFacingChanged", function(next, self, ...)
+        next(self, ...)
+        DriveAirborneHeight(self.inst)
+    end)
 
     if not TheWorld.ismastersim then
         -- 预测开启时 locomotor 是动态创建的；此时服务端可能已经在飞行。
         cmp.inst:DoTaskInTime(0, RefreshClientFlyer)
     end
+end)
+
+-- 服务端 walkableplatform 会通过 flying 标签忽略飞行玩家；
+-- 预测客户端 walkableplatformplayer 仍按坐标检测船只并挂载碰撞与平台跟随，需在飞行物理期间同步忽略。
+AddComponentPostInit("walkableplatformplayer", function(cmp)
+    if TheWorld.ismastersim then
+        return
+    end
+    ArkHookFunction(cmp, "TestForPlatform", function(next, self, ...)
+        if self.inst == ThePlayer and HasFlyingPhysics(self.inst) then
+            if self.platform ~= nil then
+                if self.movement_prediction_enabled then
+                    self.platform:RemovePlatformFollower(self.inst)
+                end
+                self:GetOffPlatform()
+            end
+            return
+        end
+        return next(self, ...)
+    end)
 end)
 
 local function IsActiveFlyer(inst)
