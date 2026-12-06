@@ -9,27 +9,23 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.13.3"
+version = "2.13.4"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.13.4 (2026-12-07)
+- Simplified Duck Lord shop save-load handling for removed wares.
+---
 v2.13.3 (2026-12-07)
 - Removed built-in Arknights upgrade materials from the Duck Lord's shop and gift list, with cleanup for legacy saves.
----
-v2.13.2 (2026-12-07)
-- Fixed movement speed desync, rubberbanding, and unintended boat attachment while flying over cobblestone roads, webbing, honey trails, or boats with lag compensation enabled.
-- Fixed flight collision being overwritten after states such as knockback, teleporting, or sitting, and fixed landing while stationary over ocean or void not triggering drowning.
-- Extended the Duck Lord's return interval while holding a grudge to two return cycles, and fixed relationship reset timing when accepting an apology.
 ]]
 
 local UPDATE_ZH = [[
+v2.13.4 (2026-12-07)
+- 精简鸭爵商店读档时的商品兼容性处理。
+---
 v2.13.3 (2026-12-07)
 - 移除鸭爵商店与赠礼中的内置方舟养成材料，并兼容清理旧存档中残留的对应商品。
----
-v2.13.2 (2026-12-07)
-- 修复开启延迟补偿时，飞行经过卵石路、蛛网、蜂蜜或船只等地形时出现移速不同步、位置回退或异常吸附的问题。
-- 修复飞行时在击退、传送、坐下等状态后碰撞失效，以及静止降落到海面或虚空时不触发落水的问题。
-- 调整鸭爵在记仇状态下的回访间隔（按两轮返场周期顺延），并修复接受赔礼后关系重置时机的问题。
 ]]
 
 description = T({
