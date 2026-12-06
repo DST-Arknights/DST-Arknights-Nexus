@@ -77,6 +77,7 @@ TUNING.ARK_DUCK_LORD = {
     VISITOR = {
         FIRST_DAYS = { 4.5, 7.5 },
         RETURN_DAYS = { 6, 12 },
+        GRUDGE_RETURN_CYCLES = 2,
         SPAWN_RADIUS = { 24, 36 },
         STAY_TIME = { 720, 960 },
         SOLD_OUT_STAY_TIME = 15,

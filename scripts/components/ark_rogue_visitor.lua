@@ -14,6 +14,18 @@ local function RandomBetween(range)
     return range[1] + (range[2] - range[1]) * math.random()
 end
 
+local function RollNextDays(settings, first, grudge)
+    if first then
+        return RandomBetween(settings.FIRST_DAYS)
+    end
+    local cycles = grudge and math.max(1, settings.GRUDGE_RETURN_CYCLES or 1) or 1
+    local days = 0
+    for _ = 1, cycles do
+        days = days + RandomBetween(settings.RETURN_DAYS)
+    end
+    return days
+end
+
 local function IsActivePlayer(player)
     return player ~= nil and player:IsValid() and not player:IsInLimbo() and not IsEntityDeadOrGhost(player, true)
 end
@@ -65,7 +77,9 @@ function ArkRogueVisitor:ScheduleNext(first)
     self.departing = nil
     self.encounter = ENCOUNTERS[math.random(#ENCOUNTERS)]
     local settings = self.encounter.GetSettings()
-    self.nexttime = RandomBetween(first and settings.FIRST_DAYS or settings.RETURN_DAYS) * TUNING.TOTAL_DAY_TIME
+    local relationship = self.inst.components.ark_duck_relationship
+    local grudge = not first and relationship ~= nil and relationship.grudge == true
+    self.nexttime = RollNextDays(settings, first, grudge) * TUNING.TOTAL_DAY_TIME
     self.lastupdate = GetTime()
 end
 

@@ -538,8 +538,8 @@ local function AcceptApology(inst)
     if GetShopMode(inst) ~= "apology" then
         return false
     end
-    Depart(inst, false, "FORGIVEN")
     Relations.GetWorld():SetRelationship(0, false)
+    Depart(inst, false, "FORGIVEN")
     return true
 end
 
