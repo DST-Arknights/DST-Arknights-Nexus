@@ -1807,3 +1807,58 @@ msgstr "Time's up. I'm heading back."
 msgctxt "STRINGS.ARK_GOPNIK.RETREAT"
 msgid "I've taken enough hits. Back to Columbia for me."
 msgstr "I've taken enough hits. Back to Columbia for me."
+
+#. STRINGS.NAMES.ARK_POCKET
+msgctxt "STRINGS.NAMES.ARK_POCKET"
+msgid "Festival Goldfish Pouch"
+msgstr "Festival Goldfish Pouch"
+
+#. STRINGS.RECIPE_DESC.ARK_POCKET
+msgctxt "STRINGS.RECIPE_DESC.ARK_POCKET"
+msgid "A festival pouch that keeps food fresh indefinitely."
+msgstr "A festival pouch that keeps food fresh indefinitely."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_POCKET
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_POCKET"
+msgid "It feels surprisingly cool inside. Maybe a little goldfish would fit?"
+msgstr "It feels surprisingly cool inside. Maybe a little goldfish would fit?"
+
+#. STRINGS.NAMES.ARK_SKADI_DOLL
+msgctxt "STRINGS.NAMES.ARK_SKADI_DOLL"
+msgid "Skadi Plush Doll"
+msgstr "Skadi Plush Doll"
+
+#. STRINGS.RECIPE_DESC.ARK_SKADI_DOLL
+msgctxt "STRINGS.RECIPE_DESC.ARK_SKADI_DOLL"
+msgid "A soothing plush doll that hums a melody from the abyss."
+msgstr "A soothing plush doll that hums a melody from the abyss."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC"
+msgid "Soft, quiet, and oddly comforting to hold."
+msgstr "Soft, quiet, and oddly comforting to hold."
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.UPGRADED
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.UPGRADED"
+msgid "Walking with this plush feels noticeably brisker now."
+msgstr "Walking with this plush feels noticeably brisker now."
+
+#. STRINGS.ARK_SKADI_DOLL.REFUSE
+msgctxt "STRINGS.ARK_SKADI_DOLL.REFUSE"
+msgid "I don't think the doll needs that."
+msgstr "I don't think the doll needs that."
+
+#. STRINGS.ARK_SKADI_DOLL.ALREADY_UPGRADED
+msgctxt "STRINGS.ARK_SKADI_DOLL.ALREADY_UPGRADED"
+msgid "It already moves briskly enough."
+msgstr "It already moves briskly enough."
+
+#. STRINGS.ARK_SKADI_DOLL.ACTION_START
+msgctxt "STRINGS.ARK_SKADI_DOLL.ACTION_START"
+msgid "Hear the Tide"
+msgstr "Hear the Tide"
+
+#. STRINGS.ARK_SKADI_DOLL.ACTION_STOP
+msgctxt "STRINGS.ARK_SKADI_DOLL.ACTION_STOP"
+msgid "Return to Silence"
+msgstr "Return to Silence"

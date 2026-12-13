@@ -1780,3 +1780,58 @@ msgstr "时间到了，我归队了。"
 msgctxt "STRINGS.ARK_GOPNIK.RETREAT"
 msgid "I've taken enough hits. Back to Columbia for me."
 msgstr "这身伤够我养一阵了。先回哥伦比亚。"
+
+#. STRINGS.NAMES.ARK_POCKET
+msgctxt "STRINGS.NAMES.ARK_POCKET"
+msgid "Festival Goldfish Pouch"
+msgstr "神奇的小袋子"
+
+#. STRINGS.RECIPE_DESC.ARK_POCKET
+msgctxt "STRINGS.RECIPE_DESC.ARK_POCKET"
+msgid "A festival pouch that keeps food fresh indefinitely."
+msgstr "桃金娘祭典上的小袋子，能让里面的食物永远保鲜。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_POCKET
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_POCKET"
+msgid "It feels surprisingly cool inside. Maybe a little goldfish would fit?"
+msgstr "里面透着淡淡的凉意，放条小金鱼进去怎么样？"
+
+#. STRINGS.NAMES.ARK_SKADI_DOLL
+msgctxt "STRINGS.NAMES.ARK_SKADI_DOLL"
+msgid "Skadi Plush Doll"
+msgstr "斯卡蒂小玩偶"
+
+#. STRINGS.RECIPE_DESC.ARK_SKADI_DOLL
+msgctxt "STRINGS.RECIPE_DESC.ARK_SKADI_DOLL"
+msgid "A soothing plush doll that hums a melody from the abyss."
+msgstr "柔软的斯卡蒂玩偶，据说能随着步行手杖一起变得轻快。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC"
+msgid "Soft, quiet, and oddly comforting to hold."
+msgstr "软乎乎的，抱在怀里莫名让人安心。"
+
+#. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.UPGRADED
+msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.UPGRADED"
+msgid "Walking with this plush feels noticeably brisker now."
+msgstr "现在带着她赶路，脚步都轻快了不少。"
+
+#. STRINGS.ARK_SKADI_DOLL.REFUSE
+msgctxt "STRINGS.ARK_SKADI_DOLL.REFUSE"
+msgid "I don't think the doll needs that."
+msgstr "玩偶似乎不需要这个。"
+
+#. STRINGS.ARK_SKADI_DOLL.ALREADY_UPGRADED
+msgctxt "STRINGS.ARK_SKADI_DOLL.ALREADY_UPGRADED"
+msgid "It already moves briskly enough."
+msgstr "它已经足够轻快了。"
+
+#. STRINGS.ARK_SKADI_DOLL.ACTION_START
+msgctxt "STRINGS.ARK_SKADI_DOLL.ACTION_START"
+msgid "Hear the Tide"
+msgstr "聆听潮吟"
+
+#. STRINGS.ARK_SKADI_DOLL.ACTION_STOP
+msgctxt "STRINGS.ARK_SKADI_DOLL.ACTION_STOP"
+msgid "Return to Silence"
+msgstr "归于静谧"

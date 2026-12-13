@@ -1,0 +1,699 @@
+<project>
+  <name>ark_skadi_doll</name>
+  <guid>{010c54bb-6276-4d61-9a02-dd2a828f2f7e}</guid>
+  <version>4</version>
+  <eventgroup_nextid>1</eventgroup_nextid>
+  <soundbank_nextid>1</soundbank_nextid>
+  <sounddef_nextid>1</sounddef_nextid>
+  <build_project>1</build_project>
+  <build_headerfile>0</build_headerfile>
+  <build_banklists>0</build_banklists>
+  <build_programmerreport>0</build_programmerreport>
+  <build_applytemplate>0</build_applytemplate>
+  <build_continue_on_error>0</build_continue_on_error>
+  <currentbank>ark_skadi_doll</currentbank>
+  <currentlanguage>default</currentlanguage>
+  <primarylanguage>default</primarylanguage>
+  <language>default</language>
+  <templatefilename />
+  <templatefileopen>1</templatefileopen>
+  <eventcategory>
+    <name>music</name>
+    <guid>{180d9c5c-732b-4e8a-89be-337f5b7fefdc}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>0</open>
+  </eventcategory>
+  <eventcategory>
+    <name>set_ambience</name>
+    <guid>{b55eb094-5896-4511-a502-6d14f8d1411f}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>ambience</name>
+      <guid>{ed5db9aa-53f1-45a5-b63a-09f556c0a976}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>cloud</name>
+      <guid>{2b262149-d73e-488e-9788-c9a0fc423683}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
+  <eventcategory>
+    <name>set_music</name>
+    <guid>{b7a0255a-e7bc-4655-a5c9-68db8556c9e5}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>soundtrack</name>
+      <guid>{41c030f0-09f1-49cd-9031-49a8cf87d5a6}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
+  <eventcategory>
+    <name>set_sfx</name>
+    <guid>{23223dee-6fc3-4082-b273-117e1211e91b}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>creature</name>
+      <guid>{3f24a895-1eb0-4831-93e1-5b15f48fd361}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>everything_else_muted</name>
+      <guid>{9d0b1359-1182-4a7c-8b81-61fc36ac4e48}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>HUD</name>
+      <guid>{f6a6b113-f0bb-46c9-8b1f-4596a6883e51}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>movement</name>
+      <guid>{0e373a9c-0c5f-4dc3-84a1-d0c30112fce8}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>player</name>
+      <guid>{6545cf4e-bbf6-42cf-8246-23c5113b1b3e}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>sfx</name>
+      <guid>{03d5319d-8f37-4799-ac8e-0efc143527a0}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>shadow</name>
+      <guid>{f3e317e7-c75d-46b2-8ac9-09c5e70330a6}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>twister_attack</name>
+      <guid>{1f86773d-e504-4a9a-8e22-5d7268b69bf0}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>voice</name>
+      <guid>{75244c43-b291-4a72-b857-bfab02cf5615}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
+  <sounddeffolder>
+    <name>master</name>
+    <guid>{b323b62f-771c-43ef-be84-063e6208623d}</guid>
+    <open>1</open>
+    <sounddeffolder>
+      <name>__simpleevent_sounddef__</name>
+      <guid>{26b39b6d-6b9d-4d19-90b4-5b6dfbb0cfcc}</guid>
+      <open>0</open>
+      <sounddef>
+        <name>/__simpleevent_sounddef__/undertide_0</name>
+        <guid>{9d5d533d-e9d3-4823-a335-69aff7b19419}</guid>
+        <type>sequential</type>
+        <playlistmode>0</playlistmode>
+        <randomrepeatsounds>0</randomrepeatsounds>
+        <randomrepeatsilences>0</randomrepeatsilences>
+        <shuffleglobal>0</shuffleglobal>
+        <sequentialrememberposition>0</sequentialrememberposition>
+        <sequentialglobal>0</sequentialglobal>
+        <spawntime_min>0</spawntime_min>
+        <spawntime_max>0</spawntime_max>
+        <spawn_max>1</spawn_max>
+        <mode>0</mode>
+        <pitch>0</pitch>
+        <pitch_randmethod>1</pitch_randmethod>
+        <pitch_random_min>-0</pitch_random_min>
+        <pitch_random_max>0</pitch_random_max>
+        <pitch_randomization>0</pitch_randomization>
+        <pitch_recalculate>0</pitch_recalculate>
+        <volume_db>0</volume_db>
+        <volume_randmethod>1</volume_randmethod>
+        <volume_random_min>0</volume_random_min>
+        <volume_random_max>0</volume_random_max>
+        <volume_randomization>0</volume_randomization>
+        <position_randomization_min>0</position_randomization_min>
+        <position_randomization>0</position_randomization>
+        <trigger_delay_min>0</trigger_delay_min>
+        <trigger_delay_max>0</trigger_delay_max>
+        <spawncount>0</spawncount>
+        <notes />
+        <entrylistmode>1</entrylistmode>
+        <waveform>
+          <filename>skadi_doll/undertide.mp3</filename>
+          <soundbankname>ark_skadi_doll</soundbankname>
+          <weight>100</weight>
+          <percentagelocked>0</percentagelocked>
+        </waveform>
+      </sounddef>
+    </sounddeffolder>
+  </sounddeffolder>
+  <eventgroup>
+    <name>music</name>
+    <guid>{745ddcb1-f5e1-4f0f-a39f-3b9757239e57}</guid>
+    <eventgroup_nextid>0</eventgroup_nextid>
+    <event_nextid>1</event_nextid>
+    <open>1</open>
+    <notes />
+    <event>
+        <name>undertide</name>
+        <guid>{93070ca9-d41d-4001-8943-acf1cffd913f}</guid>
+        <parameter_nextid>0</parameter_nextid>
+        <layer_nextid>1</layer_nextid>
+        <layer>
+          <name>layer00</name>
+          <height>100</height>
+          <envelope_nextid>0</envelope_nextid>
+          <mute>0</mute>
+          <solo>0</solo>
+          <soundlock>0</soundlock>
+          <envlock>0</envlock>
+          <priority>-1</priority>
+          <sound>
+            <name>/__simpleevent_sounddef__/undertide_0</name>
+            <x>0</x>
+            <width>1</width>
+            <startmode>0</startmode>
+            <loopmode>0</loopmode>
+            <loopcount2>-1</loopcount2>
+            <autopitchenabled>0</autopitchenabled>
+            <autopitchparameter>0</autopitchparameter>
+            <autopitchreference>0</autopitchreference>
+            <autopitchatzero>0</autopitchatzero>
+            <finetune>0</finetune>
+            <volume>1</volume>
+            <fadeintype>0</fadeintype>
+            <fadeouttype>0</fadeouttype>
+          </sound>
+          <_PC_enable>1</_PC_enable>
+          <_XBOX360_enable>1</_XBOX360_enable>
+          <_PSP_enable>1</_PSP_enable>
+          <_PS3_enable>1</_PS3_enable>
+          <_WII_enable>1</_WII_enable>
+          <_WIIU_enable>1</_WIIU_enable>
+          <_3DS_enable>1</_3DS_enable>
+          <_NGP_enable>1</_NGP_enable>
+          <_ANDROID_enable>1</_ANDROID_enable>
+          <_IOS_enable>1</_IOS_enable>
+        </layer>
+        <car_rpm>0</car_rpm>
+        <car_rpmsmooth>0.075</car_rpmsmooth>
+        <car_loadsmooth>0.05</car_loadsmooth>
+        <car_loadscale>6</car_loadscale>
+        <volume_db>0</volume_db>
+        <pitch>0</pitch>
+        <pitch_units>Octaves</pitch_units>
+        <pitch_randomization>0</pitch_randomization>
+        <pitch_randomization_units>Octaves</pitch_randomization_units>
+        <volume_randomization>0</volume_randomization>
+        <priority>128</priority>
+        <maxplaybacks>8</maxplaybacks>
+        <maxplaybacks_behavior>Steal_quietest</maxplaybacks_behavior>
+        <stealpriority>10000</stealpriority>
+        <mode>x_3d</mode>
+        <ignoregeometry>No</ignoregeometry>
+        <rolloff>Logarithmic</rolloff>
+        <mindistance>8</mindistance>
+        <maxdistance>28</maxdistance>
+        <auto_distance_filtering>Off</auto_distance_filtering>
+        <distance_filter_centre_freq>1500</distance_filter_centre_freq>
+        <headrelative>World_relative</headrelative>
+        <oneshot>No</oneshot>
+        <istemplate>No</istemplate>
+        <usetemplate />
+        <notes />
+        <category>set_sfx/sfx</category>
+        <position_randomization_min>0</position_randomization_min>
+        <position_randomization>0</position_randomization>
+        <speaker_l>1</speaker_l>
+        <speaker_c>0</speaker_c>
+        <speaker_r>1</speaker_r>
+        <speaker_ls>0</speaker_ls>
+        <speaker_rs>0</speaker_rs>
+        <speaker_lb>0</speaker_lb>
+        <speaker_rb>0</speaker_rb>
+        <speaker_lfe>0</speaker_lfe>
+        <speaker_config>0</speaker_config>
+        <speaker_pan_r>1</speaker_pan_r>
+        <speaker_pan_theta>0</speaker_pan_theta>
+        <cone_inside_angle>360</cone_inside_angle>
+        <cone_outside_angle>360</cone_outside_angle>
+        <cone_outside_volumedb>0</cone_outside_volumedb>
+        <doppler_scale>1</doppler_scale>
+        <reverbdrylevel_db>0</reverbdrylevel_db>
+        <reverblevel_db>0</reverblevel_db>
+        <speaker_spread>0</speaker_spread>
+        <panlevel3d>1</panlevel3d>
+        <fadein_time>0</fadein_time>
+        <fadeout_time>0</fadeout_time>
+        <spawn_intensity>1</spawn_intensity>
+        <spawn_intensity_randomization>0</spawn_intensity_randomization>
+        <TEMPLATE_PROP_LAYERS>1</TEMPLATE_PROP_LAYERS>
+        <TEMPLATE_PROP_KEEP_EFFECTS_PARAMS>1</TEMPLATE_PROP_KEEP_EFFECTS_PARAMS>
+        <TEMPLATE_PROP_VOLUME>0</TEMPLATE_PROP_VOLUME>
+        <TEMPLATE_PROP_PITCH>1</TEMPLATE_PROP_PITCH>
+        <TEMPLATE_PROP_PITCH_RANDOMIZATION>1</TEMPLATE_PROP_PITCH_RANDOMIZATION>
+        <TEMPLATE_PROP_VOLUME_RANDOMIZATION>1</TEMPLATE_PROP_VOLUME_RANDOMIZATION>
+        <TEMPLATE_PROP_PRIORITY>1</TEMPLATE_PROP_PRIORITY>
+        <TEMPLATE_PROP_MAX_PLAYBACKS>1</TEMPLATE_PROP_MAX_PLAYBACKS>
+        <TEMPLATE_PROP_MAX_PLAYBACKS_BEHAVIOR>1</TEMPLATE_PROP_MAX_PLAYBACKS_BEHAVIOR>
+        <TEMPLATE_PROP_STEAL_PRIORITY>1</TEMPLATE_PROP_STEAL_PRIORITY>
+        <TEMPLATE_PROP_MODE>1</TEMPLATE_PROP_MODE>
+        <TEMPLATE_PROP_IGNORE_GEOMETRY>1</TEMPLATE_PROP_IGNORE_GEOMETRY>
+        <TEMPLATE_PROP_X_3D_ROLLOFF>1</TEMPLATE_PROP_X_3D_ROLLOFF>
+        <TEMPLATE_PROP_X_3D_MIN_DISTANCE>1</TEMPLATE_PROP_X_3D_MIN_DISTANCE>
+        <TEMPLATE_PROP_X_3D_MAX_DISTANCE>1</TEMPLATE_PROP_X_3D_MAX_DISTANCE>
+        <TEMPLATE_PROP_X_3D_POSITION>1</TEMPLATE_PROP_X_3D_POSITION>
+        <TEMPLATE_PROP_X_3D_MIN_POSITION_RANDOMIZATION>1</TEMPLATE_PROP_X_3D_MIN_POSITION_RANDOMIZATION>
+        <TEMPLATE_PROP_X_3D_POSITION_RANDOMIZATION>1</TEMPLATE_PROP_X_3D_POSITION_RANDOMIZATION>
+        <TEMPLATE_PROP_X_3D_CONE_INSIDE_ANGLE>1</TEMPLATE_PROP_X_3D_CONE_INSIDE_ANGLE>
+        <TEMPLATE_PROP_X_3D_CONE_OUTSIDE_ANGLE>1</TEMPLATE_PROP_X_3D_CONE_OUTSIDE_ANGLE>
+        <TEMPLATE_PROP_X_3D_CONE_OUTSIDE_VOLUME>1</TEMPLATE_PROP_X_3D_CONE_OUTSIDE_VOLUME>
+        <TEMPLATE_PROP_X_3D_DOPPLER_FACTOR>1</TEMPLATE_PROP_X_3D_DOPPLER_FACTOR>
+        <TEMPLATE_PROP_REVERB_WET_LEVEL>1</TEMPLATE_PROP_REVERB_WET_LEVEL>
+        <TEMPLATE_PROP_REVERB_DRY_LEVEL>1</TEMPLATE_PROP_REVERB_DRY_LEVEL>
+        <TEMPLATE_PROP_X_3D_SPEAKER_SPREAD>1</TEMPLATE_PROP_X_3D_SPEAKER_SPREAD>
+        <TEMPLATE_PROP_X_3D_PAN_LEVEL>1</TEMPLATE_PROP_X_3D_PAN_LEVEL>
+        <TEMPLATE_PROP_X_2D_SPEAKER_L>1</TEMPLATE_PROP_X_2D_SPEAKER_L>
+        <TEMPLATE_PROP_X_2D_SPEAKER_C>1</TEMPLATE_PROP_X_2D_SPEAKER_C>
+        <TEMPLATE_PROP_X_2D_SPEAKER_R>1</TEMPLATE_PROP_X_2D_SPEAKER_R>
+        <TEMPLATE_PROP_X_2D_SPEAKER_LS>1</TEMPLATE_PROP_X_2D_SPEAKER_LS>
+        <TEMPLATE_PROP_X_2D_SPEAKER_RS>1</TEMPLATE_PROP_X_2D_SPEAKER_RS>
+        <TEMPLATE_PROP_X_2D_SPEAKER_LR>1</TEMPLATE_PROP_X_2D_SPEAKER_LR>
+        <TEMPLATE_PROP_X_2D_SPEAKER_RR>1</TEMPLATE_PROP_X_2D_SPEAKER_RR>
+        <TEMPLATE_PROP_X_SPEAKER_LFE>1</TEMPLATE_PROP_X_SPEAKER_LFE>
+        <TEMPLATE_PROP_ONESHOT>1</TEMPLATE_PROP_ONESHOT>
+        <TEMPLATE_PROP_FADEIN_TIME>1</TEMPLATE_PROP_FADEIN_TIME>
+        <TEMPLATE_PROP_FADEOUT_TIME>1</TEMPLATE_PROP_FADEOUT_TIME>
+        <TEMPLATE_PROP_NOTES>1</TEMPLATE_PROP_NOTES>
+        <TEMPLATE_PROP_USER_PROPERTIES>1</TEMPLATE_PROP_USER_PROPERTIES>
+        <TEMPLATE_PROP_CATEGORY>0</TEMPLATE_PROP_CATEGORY>
+        <_PC_enabled>1</_PC_enabled>
+        <_XBOX360_enabled>1</_XBOX360_enabled>
+        <_PSP_enabled>1</_PSP_enabled>
+        <_PS3_enabled>1</_PS3_enabled>
+        <_WII_enabled>1</_WII_enabled>
+        <_WIIU_enabled>1</_WIIU_enabled>
+        <_3DS_enabled>1</_3DS_enabled>
+        <_NGP_enabled>1</_NGP_enabled>
+        <_ANDROID_enabled>1</_ANDROID_enabled>
+        <_IOS_enabled>1</_IOS_enabled>
+    </event>
+  </eventgroup>
+  <default_soundbank_props>
+    <name>default_soundbank_props</name>
+    <guid>{a3c25121-c12b-41f9-bda8-b3832a898e42}</guid>
+    <load_into_rsx>0</load_into_rsx>
+    <disable_seeking>0</disable_seeking>
+    <enable_syncpoints>1</enable_syncpoints>
+    <hasbuiltwithsyncpoints>0</hasbuiltwithsyncpoints>
+    <_PC_banktype>Stream</_PC_banktype>
+    <_PC_filename_prefix></_PC_filename_prefix>
+    <_XBOX360_banktype>DecompressedSample</_XBOX360_banktype>
+    <_XBOX360_filename_prefix></_XBOX360_filename_prefix>
+    <_PSP_banktype>DecompressedSample</_PSP_banktype>
+    <_PSP_filename_prefix></_PSP_filename_prefix>
+    <_PS3_banktype>DecompressedSample</_PS3_banktype>
+    <_PS3_filename_prefix></_PS3_filename_prefix>
+    <_WII_banktype>DecompressedSample</_WII_banktype>
+    <_WII_filename_prefix></_WII_filename_prefix>
+    <_WIIU_banktype>DecompressedSample</_WIIU_banktype>
+    <_WIIU_filename_prefix></_WIIU_filename_prefix>
+    <_3DS_banktype>DecompressedSample</_3DS_banktype>
+    <_3DS_filename_prefix></_3DS_filename_prefix>
+    <_NGP_banktype>DecompressedSample</_NGP_banktype>
+    <_NGP_filename_prefix></_NGP_filename_prefix>
+    <_ANDROID_banktype>DecompressedSample</_ANDROID_banktype>
+    <_ANDROID_filename_prefix></_ANDROID_filename_prefix>
+    <_IOS_banktype>DecompressedSample</_IOS_banktype>
+    <_IOS_filename_prefix></_IOS_filename_prefix>
+    <notes />
+    <_PC_format>MP3</_PC_format>
+    <_PC_quality>20</_PC_quality>
+    <_PC_forcesoftware>1</_PC_forcesoftware>
+    <_PC_maxstreams>10</_PC_maxstreams>
+    <_XBOX360_format>PCM</_XBOX360_format>
+    <_XBOX360_quality>50</_XBOX360_quality>
+    <_XBOX360_forcesoftware>1</_XBOX360_forcesoftware>
+    <_XBOX360_maxstreams>10</_XBOX360_maxstreams>
+    <_PSP_format>PCM</_PSP_format>
+    <_PSP_quality>50</_PSP_quality>
+    <_PSP_forcesoftware>0</_PSP_forcesoftware>
+    <_PSP_maxstreams>10</_PSP_maxstreams>
+    <_PS3_format>PCM</_PS3_format>
+    <_PS3_quality>50</_PS3_quality>
+    <_PS3_forcesoftware>1</_PS3_forcesoftware>
+    <_PS3_maxstreams>10</_PS3_maxstreams>
+    <_WII_format>PCM</_WII_format>
+    <_WII_quality>50</_WII_quality>
+    <_WII_forcesoftware>0</_WII_forcesoftware>
+    <_WII_maxstreams>10</_WII_maxstreams>
+    <_WIIU_format>PCM</_WIIU_format>
+    <_WIIU_quality>50</_WIIU_quality>
+    <_WIIU_forcesoftware>0</_WIIU_forcesoftware>
+    <_WIIU_maxstreams>10</_WIIU_maxstreams>
+    <_3DS_format>PCM</_3DS_format>
+    <_3DS_quality>50</_3DS_quality>
+    <_3DS_forcesoftware>0</_3DS_forcesoftware>
+    <_3DS_maxstreams>10</_3DS_maxstreams>
+    <_NGP_format>PCM</_NGP_format>
+    <_NGP_quality>50</_NGP_quality>
+    <_NGP_forcesoftware>0</_NGP_forcesoftware>
+    <_NGP_maxstreams>10</_NGP_maxstreams>
+    <_ANDROID_format>PCM</_ANDROID_format>
+    <_ANDROID_quality>50</_ANDROID_quality>
+    <_ANDROID_forcesoftware>0</_ANDROID_forcesoftware>
+    <_ANDROID_maxstreams>10</_ANDROID_maxstreams>
+    <_IOS_format>PCM</_IOS_format>
+    <_IOS_quality>50</_IOS_quality>
+    <_IOS_forcesoftware>0</_IOS_forcesoftware>
+    <_IOS_maxstreams>10</_IOS_maxstreams>
+    <_lang_default_rebuild>0</_lang_default_rebuild>
+  </default_soundbank_props>
+  <soundbank>
+    <name>ark_skadi_doll</name>
+    <guid>{9d581711-5159-434e-9a46-478cbd7c2dfc}</guid>
+    <load_into_rsx>0</load_into_rsx>
+    <disable_seeking>0</disable_seeking>
+    <enable_syncpoints>1</enable_syncpoints>
+    <hasbuiltwithsyncpoints>0</hasbuiltwithsyncpoints>
+    <_PC_banktype>Stream</_PC_banktype>
+    <_PC_filename_prefix></_PC_filename_prefix>
+    <_XBOX360_banktype>DecompressedSample</_XBOX360_banktype>
+    <_XBOX360_filename_prefix></_XBOX360_filename_prefix>
+    <_PSP_banktype>DecompressedSample</_PSP_banktype>
+    <_PSP_filename_prefix></_PSP_filename_prefix>
+    <_PS3_banktype>DecompressedSample</_PS3_banktype>
+    <_PS3_filename_prefix></_PS3_filename_prefix>
+    <_WII_banktype>DecompressedSample</_WII_banktype>
+    <_WII_filename_prefix></_WII_filename_prefix>
+    <_WIIU_banktype>DecompressedSample</_WIIU_banktype>
+    <_WIIU_filename_prefix></_WIIU_filename_prefix>
+    <_3DS_banktype>DecompressedSample</_3DS_banktype>
+    <_3DS_filename_prefix></_3DS_filename_prefix>
+    <_NGP_banktype>DecompressedSample</_NGP_banktype>
+    <_NGP_filename_prefix></_NGP_filename_prefix>
+    <_ANDROID_banktype>DecompressedSample</_ANDROID_banktype>
+    <_ANDROID_filename_prefix></_ANDROID_filename_prefix>
+    <_IOS_banktype>DecompressedSample</_IOS_banktype>
+    <_IOS_filename_prefix></_IOS_filename_prefix>
+    <notes />
+    <waveform>
+      <filename>skadi_doll/undertide.mp3</filename>
+      <guid>{5586402b-d374-4152-8e42-c5be574b2c1d}</guid>
+      <mindistance>8</mindistance>
+      <maxdistance>28</maxdistance>
+      <deffreq>44100</deffreq>
+      <defvol>1</defvol>
+      <defpan>0</defpan>
+      <defpri>128</defpri>
+      <xmafiltering>0</xmafiltering>
+      <channelmode>0</channelmode>
+      <quality_crossplatform>0</quality_crossplatform>
+      <quality>-1</quality>
+      <_PC_resamplemode>0</_PC_resamplemode>
+      <_PC_automaticsampleratepercentage>100</_PC_automaticsampleratepercentage>
+      <_PC_optimisedratereduction>100</_PC_optimisedratereduction>
+      <_PC_fixedsamplerate>44100</_PC_fixedsamplerate>
+      <_XBOX360_resamplemode>0</_XBOX360_resamplemode>
+      <_XBOX360_automaticsampleratepercentage>100</_XBOX360_automaticsampleratepercentage>
+      <_XBOX360_optimisedratereduction>100</_XBOX360_optimisedratereduction>
+      <_XBOX360_fixedsamplerate>48000</_XBOX360_fixedsamplerate>
+      <_PSP_resamplemode>0</_PSP_resamplemode>
+      <_PSP_automaticsampleratepercentage>100</_PSP_automaticsampleratepercentage>
+      <_PSP_optimisedratereduction>100</_PSP_optimisedratereduction>
+      <_PSP_fixedsamplerate>48000</_PSP_fixedsamplerate>
+      <_PS3_resamplemode>0</_PS3_resamplemode>
+      <_PS3_automaticsampleratepercentage>100</_PS3_automaticsampleratepercentage>
+      <_PS3_optimisedratereduction>100</_PS3_optimisedratereduction>
+      <_PS3_fixedsamplerate>48000</_PS3_fixedsamplerate>
+      <_WII_resamplemode>0</_WII_resamplemode>
+      <_WII_automaticsampleratepercentage>100</_WII_automaticsampleratepercentage>
+      <_WII_optimisedratereduction>100</_WII_optimisedratereduction>
+      <_WII_fixedsamplerate>48000</_WII_fixedsamplerate>
+      <_WIIU_resamplemode>0</_WIIU_resamplemode>
+      <_WIIU_automaticsampleratepercentage>100</_WIIU_automaticsampleratepercentage>
+      <_WIIU_optimisedratereduction>100</_WIIU_optimisedratereduction>
+      <_WIIU_fixedsamplerate>48000</_WIIU_fixedsamplerate>
+      <_3DS_resamplemode>0</_3DS_resamplemode>
+      <_3DS_automaticsampleratepercentage>100</_3DS_automaticsampleratepercentage>
+      <_3DS_optimisedratereduction>100</_3DS_optimisedratereduction>
+      <_3DS_fixedsamplerate>48000</_3DS_fixedsamplerate>
+      <_NGP_resamplemode>0</_NGP_resamplemode>
+      <_NGP_automaticsampleratepercentage>100</_NGP_automaticsampleratepercentage>
+      <_NGP_optimisedratereduction>100</_NGP_optimisedratereduction>
+      <_NGP_fixedsamplerate>48000</_NGP_fixedsamplerate>
+      <_ANDROID_resamplemode>0</_ANDROID_resamplemode>
+      <_ANDROID_automaticsampleratepercentage>100</_ANDROID_automaticsampleratepercentage>
+      <_ANDROID_optimisedratereduction>100</_ANDROID_optimisedratereduction>
+      <_ANDROID_fixedsamplerate>48000</_ANDROID_fixedsamplerate>
+      <_IOS_resamplemode>0</_IOS_resamplemode>
+      <_IOS_automaticsampleratepercentage>100</_IOS_automaticsampleratepercentage>
+      <_IOS_optimisedratereduction>100</_IOS_optimisedratereduction>
+      <_IOS_fixedsamplerate>48000</_IOS_fixedsamplerate>
+      <notes />
+    </waveform>
+    <_PC_format>MP3</_PC_format>
+    <_PC_quality>20</_PC_quality>
+    <_PC_forcesoftware>1</_PC_forcesoftware>
+    <_PC_maxstreams>10</_PC_maxstreams>
+    <_XBOX360_format>PCM</_XBOX360_format>
+    <_XBOX360_quality>50</_XBOX360_quality>
+    <_XBOX360_forcesoftware>1</_XBOX360_forcesoftware>
+    <_XBOX360_maxstreams>10</_XBOX360_maxstreams>
+    <_PSP_format>PCM</_PSP_format>
+    <_PSP_quality>50</_PSP_quality>
+    <_PSP_forcesoftware>0</_PSP_forcesoftware>
+    <_PSP_maxstreams>10</_PSP_maxstreams>
+    <_PS3_format>PCM</_PS3_format>
+    <_PS3_quality>50</_PS3_quality>
+    <_PS3_forcesoftware>1</_PS3_forcesoftware>
+    <_PS3_maxstreams>10</_PS3_maxstreams>
+    <_WII_format>PCM</_WII_format>
+    <_WII_quality>50</_WII_quality>
+    <_WII_forcesoftware>0</_WII_forcesoftware>
+    <_WII_maxstreams>10</_WII_maxstreams>
+    <_WIIU_format>PCM</_WIIU_format>
+    <_WIIU_quality>50</_WIIU_quality>
+    <_WIIU_forcesoftware>0</_WIIU_forcesoftware>
+    <_WIIU_maxstreams>10</_WIIU_maxstreams>
+    <_3DS_format>PCM</_3DS_format>
+    <_3DS_quality>50</_3DS_quality>
+    <_3DS_forcesoftware>0</_3DS_forcesoftware>
+    <_3DS_maxstreams>10</_3DS_maxstreams>
+    <_NGP_format>PCM</_NGP_format>
+    <_NGP_quality>50</_NGP_quality>
+    <_NGP_forcesoftware>0</_NGP_forcesoftware>
+    <_NGP_maxstreams>10</_NGP_maxstreams>
+    <_ANDROID_format>PCM</_ANDROID_format>
+    <_ANDROID_quality>50</_ANDROID_quality>
+    <_ANDROID_forcesoftware>0</_ANDROID_forcesoftware>
+    <_ANDROID_maxstreams>10</_ANDROID_maxstreams>
+    <_IOS_format>PCM</_IOS_format>
+    <_IOS_quality>50</_IOS_quality>
+    <_IOS_forcesoftware>0</_IOS_forcesoftware>
+    <_IOS_maxstreams>10</_IOS_maxstreams>
+    <_lang_default_rebuild>0</_lang_default_rebuild>
+  </soundbank>
+  <notes />
+  <currentplatform>PC</currentplatform>
+  <_PC_encryptionkey />
+  <_PC_builddirectory />
+  <_PC_audiosourcedirectory>.</_PC_audiosourcedirectory>
+  <_PC_prebuildcommands />
+  <_PC_postbuildcommands />
+  <_PC_buildinteractivemusic>Yes</_PC_buildinteractivemusic>
+  <_XBOX360_encryptionkey />
+  <_XBOX360_builddirectory />
+  <_XBOX360_audiosourcedirectory />
+  <_XBOX360_prebuildcommands />
+  <_XBOX360_postbuildcommands />
+  <_XBOX360_buildinteractivemusic>Yes</_XBOX360_buildinteractivemusic>
+  <_PSP_encryptionkey />
+  <_PSP_builddirectory />
+  <_PSP_audiosourcedirectory />
+  <_PSP_prebuildcommands />
+  <_PSP_postbuildcommands />
+  <_PSP_buildinteractivemusic>Yes</_PSP_buildinteractivemusic>
+  <_PS3_encryptionkey />
+  <_PS3_builddirectory />
+  <_PS3_audiosourcedirectory />
+  <_PS3_prebuildcommands />
+  <_PS3_postbuildcommands />
+  <_PS3_buildinteractivemusic>Yes</_PS3_buildinteractivemusic>
+  <_WII_encryptionkey />
+  <_WII_builddirectory />
+  <_WII_audiosourcedirectory />
+  <_WII_prebuildcommands />
+  <_WII_postbuildcommands />
+  <_WII_buildinteractivemusic>Yes</_WII_buildinteractivemusic>
+  <_WIIU_encryptionkey />
+  <_WIIU_builddirectory />
+  <_WIIU_audiosourcedirectory />
+  <_WIIU_prebuildcommands />
+  <_WIIU_postbuildcommands />
+  <_WIIU_buildinteractivemusic>Yes</_WIIU_buildinteractivemusic>
+  <_3DS_encryptionkey />
+  <_3DS_builddirectory />
+  <_3DS_audiosourcedirectory />
+  <_3DS_prebuildcommands />
+  <_3DS_postbuildcommands />
+  <_3DS_buildinteractivemusic>Yes</_3DS_buildinteractivemusic>
+  <_NGP_encryptionkey />
+  <_NGP_builddirectory />
+  <_NGP_audiosourcedirectory />
+  <_NGP_prebuildcommands />
+  <_NGP_postbuildcommands />
+  <_NGP_buildinteractivemusic>Yes</_NGP_buildinteractivemusic>
+  <_ANDROID_encryptionkey />
+  <_ANDROID_builddirectory />
+  <_ANDROID_audiosourcedirectory />
+  <_ANDROID_prebuildcommands />
+  <_ANDROID_postbuildcommands />
+  <_ANDROID_buildinteractivemusic>Yes</_ANDROID_buildinteractivemusic>
+  <_IOS_encryptionkey />
+  <_IOS_builddirectory />
+  <_IOS_audiosourcedirectory />
+  <_IOS_prebuildcommands />
+  <_IOS_postbuildcommands />
+  <_IOS_buildinteractivemusic>Yes</_IOS_buildinteractivemusic>
+  <presavecommands />
+  <postsavecommands />
+  <neweventusetemplate>0</neweventusetemplate>
+  <neweventlasttemplatename />
+  <Composition>
+    <AuditionConsoleControlRepository>
+      <AuditionConsoleControl Type="Utility" Xpos="18" Ypos="18">
+        <SimpleRack>
+          <ControlName>Reset</ControlName>
+          <ControlRange>0, 1</ControlRange>
+          <ControlWidget>
+            <ResetControl />
+          </ControlWidget>
+          <ControlMapping Type="3" ID="0" />
+        </SimpleRack>
+      </AuditionConsoleControl>
+    </AuditionConsoleControlRepository>
+    <CompositionUI>
+      <SceneEditor>
+        <SceneEditorItemRepository />
+      </SceneEditor>
+      <ThemeEditor>
+        <ThemeEditorItemRepository />
+      </ThemeEditor>
+    </CompositionUI>
+    <CueFactory>
+      <UID>1</UID>
+    </CueFactory>
+    <CueRepository />
+    <ExtLinkFactory>
+      <UID>1</UID>
+    </ExtLinkFactory>
+    <ExtLinkRepository />
+    <ExtSegmentFactory>
+      <UID>1</UID>
+    </ExtSegmentFactory>
+    <ExtSegmentRepository />
+    <MusicSettings>
+      <BaseVolume>1</BaseVolume>
+      <BaseReverbLevel>1</BaseReverbLevel>
+    </MusicSettings>
+    <ParameterFactory>
+      <UID>1</UID>
+    </ParameterFactory>
+    <ParameterRepository />
+    <SceneRepository>
+      <Scene ID="1">
+        <CueSheet />
+      </Scene>
+    </SceneRepository>
+    <SegmentRepository />
+    <SharedFile />
+    <ThemeFactory>
+      <UID>1</UID>
+    </ThemeFactory>
+    <ThemeRepository />
+    <TimelineFactory>
+      <UID>1</UID>
+    </TimelineFactory>
+    <TimelineRepository />
+  </Composition>
+</project>

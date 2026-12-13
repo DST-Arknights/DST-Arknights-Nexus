@@ -8,7 +8,8 @@ modimport('modmain/ark_crash_report')
 
 PrefabFiles = { "ark_item", "ark_workshop", 'ark_training_room',
   'ark_portable_supply', 'ark_portable_supply_range', 'ark_supply_charge_number', "area_target_selector", "map_target_selector", "ark_reticules", "sympathetic_pendant", "sympathetic_pendant_light", "ark_buff",
-  "armor_construct", 'ark_craft_callback', 'ark_lambda_command_center', 'ark_lambda_fx', 'ark_duck_lord', 'ark_gopnik' }
+  "armor_construct", 'ark_craft_callback', 'ark_lambda_command_center', 'ark_lambda_fx', 'ark_duck_lord', 'ark_gopnik',
+  'ark_pocket', 'ark_skadi_doll' }
 
 Assets = {
   Asset("SHADER", "shaders/border_radius.ksh"),
@@ -38,6 +39,10 @@ Assets = {
   Asset("FILE", "sound/ark_duck_lord.fsb"),
   Asset("SOUNDPACKAGE", "sound/ark_gopnik.fev"),
   Asset("FILE", "sound/ark_gopnik.fsb"),
+  Asset("SOUNDPACKAGE", "sound/ark_skadi_doll.fev"),
+  Asset("FILE", "sound/ark_skadi_doll.fsb"),
+  Asset("ATLAS", "images/inventoryimages/ark_pocket.xml"),
+  Asset("ATLAS", "images/inventoryimages/ark_skadi_doll.xml"),
 }
 
 AddMinimapAtlas("images/map_icons/ark_duck_lord.xml")
@@ -212,3 +217,5 @@ modimport('modmain/ark_lambda_command_center')
 modimport('modmain/ark_gopnik')
 modimport('modmain/ark_duck_lord')
 modimport('modmain/ark_duck_lord_shop')
+modimport('modmain/ark_pocket')
+modimport('modmain/ark_skadi_doll')
