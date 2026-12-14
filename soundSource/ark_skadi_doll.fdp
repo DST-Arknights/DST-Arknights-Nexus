@@ -290,7 +290,7 @@
         <stealpriority>10000</stealpriority>
         <mode>x_3d</mode>
         <ignoregeometry>No</ignoregeometry>
-        <rolloff>Logarithmic</rolloff>
+        <rolloff>Linear</rolloff>
         <mindistance>8</mindistance>
         <maxdistance>28</maxdistance>
         <auto_distance_filtering>Off</auto_distance_filtering>
@@ -300,7 +300,7 @@
         <istemplate>No</istemplate>
         <usetemplate />
         <notes />
-        <category>set_sfx/sfx</category>
+        <category>set_music/soundtrack</category>
         <position_randomization_min>0</position_randomization_min>
         <position_randomization>0</position_randomization>
         <speaker_l>1</speaker_l>
