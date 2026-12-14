@@ -9,23 +9,27 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.13.4"
+version = "2.13.5"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.13.5 (2026-12-14)
+- Fixed Duck Lord, Gopnik, emoticon bubble, and Lambda Command Center sound effects ignoring the in-game SFX volume slider and pause muting.
+- Updated character voice playback to allow only one active voice line per character by default, automatically stopping previous lines and default talk sounds to prevent overlap.
+- Optimized Closure Skill 3 VFX animation asset size and background continuity.
+---
 v2.13.4 (2026-12-07)
 - Simplified Duck Lord shop save-load handling for removed wares.
----
-v2.13.3 (2026-12-07)
-- Removed built-in Arknights upgrade materials from the Duck Lord's shop and gift list, with cleanup for legacy saves.
 ]]
 
 local UPDATE_ZH = [[
+v2.13.5 (2026-12-14)
+- 修复鸭爵、高普尼克、表情气泡及 λ 指挥中心音效不受游戏“音效”滑块与暂停静音控制的问题。
+- 优化角色语音播放逻辑，默认同一角色一次只播放一条语音，自动中断上一句语音与日常说话，避免语音重叠。
+- 优化可露希尔三技能特效动画资源体积与背景连续性。
+---
 v2.13.4 (2026-12-07)
 - 精简鸭爵商店读档时的商品兼容性处理。
----
-v2.13.3 (2026-12-07)
-- 移除鸭爵商店与赠礼中的内置方舟养成材料，并兼容清理旧存档中残留的对应商品。
 ]]
 
 description = T({
