@@ -27,6 +27,156 @@
     <notes />
     <open>0</open>
   </eventcategory>
+  <eventcategory>
+    <name>set_ambience</name>
+    <guid>{fb3e55d6-10df-4d5a-8336-0d2f2e7d2e6c}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>ambience</name>
+      <guid>{d08cb7c3-8bdb-4347-8f1f-7b8d8f742b84}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>cloud</name>
+      <guid>{28e0836b-9c51-4810-a8ff-fa92b69fc970}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
+  <eventcategory>
+    <name>set_music</name>
+    <guid>{9621b637-d68d-4af0-ae4d-1121d0a6f6ab}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>soundtrack</name>
+      <guid>{1d6b4ba6-907e-4f21-b09e-abb27ca88b7b}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
+  <eventcategory>
+    <name>set_sfx</name>
+    <guid>{1e3f461c-829d-461d-9a8a-6c8d406cdd8b}</guid>
+    <volume_db>0</volume_db>
+    <pitch>0</pitch>
+    <maxplaybacks>0</maxplaybacks>
+    <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+    <notes />
+    <open>1</open>
+    <eventcategory>
+      <name>creature</name>
+      <guid>{4ee950ae-100c-4557-af27-d4af45e06df4}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>everything_else_muted</name>
+      <guid>{1c9657a4-a9e8-49d9-8220-260014286b26}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>HUD</name>
+      <guid>{cbb573cf-1d35-452f-a202-32a4672dfaf8}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>movement</name>
+      <guid>{b8681a0e-0ae4-4426-928d-917260a3e4b4}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>player</name>
+      <guid>{902e9e1f-127b-48b2-8b2f-4560fc979217}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>sfx</name>
+      <guid>{89a7fe6a-3a2c-42a6-b111-f8c2d129e422}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>shadow</name>
+      <guid>{46fd7f80-1145-4571-b112-a7fcec9a7fba}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>twister_attack</name>
+      <guid>{643414e4-7cf0-42cb-87a6-b47922a54999}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+    <eventcategory>
+      <name>voice</name>
+      <guid>{8c81422a-4bd5-43b3-bddb-f6f44d8f753a}</guid>
+      <volume_db>0</volume_db>
+      <pitch>0</pitch>
+      <maxplaybacks>0</maxplaybacks>
+      <maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+      <notes />
+      <open>1</open>
+    </eventcategory>
+  </eventcategory>
   <sounddeffolder>
     <name>master</name>
     <guid>{a04fe9e8-ba6e-51d9-9704-44aa2443afa5}</guid>
@@ -229,7 +379,7 @@
         <istemplate>No</istemplate>
         <usetemplate />
         <notes />
-        <category>master</category>
+        <category>set_sfx/creature</category>
         <position_randomization_min>0</position_randomization_min>
         <position_randomization>0</position_randomization>
         <speaker_l>1</speaker_l>
@@ -418,7 +568,7 @@
         <istemplate>No</istemplate>
         <usetemplate />
         <notes />
-        <category>master</category>
+        <category>set_sfx/creature</category>
         <position_randomization_min>0</position_randomization_min>
         <position_randomization>0</position_randomization>
         <speaker_l>1</speaker_l>
@@ -607,7 +757,7 @@
         <istemplate>No</istemplate>
         <usetemplate />
         <notes />
-        <category>master</category>
+        <category>set_sfx/sfx</category>
         <position_randomization_min>0</position_randomization_min>
         <position_randomization>0</position_randomization>
         <speaker_l>1</speaker_l>

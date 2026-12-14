@@ -74,6 +74,22 @@ end
 
 local VOICE_PROFILES = {}                             -- 档案注册表: key -> { data, voice_lang, volume }
 local VOICE_BIND = setmetatable({}, { __mode = "k" }) -- 弱表: inst -> 档案 key, 实体销毁自动释放
+local DEFAULT_VOICE_CHANNEL = "ark_voice"
+local VOICE_ACTIVE_CHANNEL = setmetatable({}, { __mode = "k" }) -- 弱表: inst -> 当前活跃的 SayAndVoice 通道名
+
+local function StopActiveVoice(inst, extra_channel)
+  if inst == nil or inst.SoundEmitter == nil then
+    return
+  end
+  local prev_channel = VOICE_ACTIVE_CHANNEL[inst]
+  if prev_channel ~= nil then
+    inst.SoundEmitter:KillSound(prev_channel)
+    VOICE_ACTIVE_CHANNEL[inst] = nil
+  end
+  if extra_channel ~= nil and extra_channel ~= prev_channel then
+    inst.SoundEmitter:KillSound(extra_channel)
+  end
+end
 
 --[[
 ArkLoadLuaFile(filepath)
@@ -149,7 +165,7 @@ key 同时是 STRINGS 文案键与语音表键, 文案走原版 GetString (角�
   voice     true  播语音;     false = 只文字
   time      nil   气泡时长; 缺省跟随语音表的 duration
   volume    nil   音量; 缺省用 RegisterVoice 的默认
-  voice_channel nil 语音播放通道; 设置后先结束该通道上的旧语音
+  voice_channel nil 语音播放通道; 默认统一走 "ark_voice"，播新语音前自动结束同实体上一句语音及原版 "talk"
   noanim / force / nobroadcast / colour   透传 talker:Say
   sgparam   nil   附加给 ontalk 事件的数据; 播了语音时内部并入 skip_default_talk
 ]]
@@ -166,11 +182,11 @@ function GLOBAL.SayAndVoice(inst, key, opts)
     local voice = entry and entry[profile.voice_lang]
     if voice and voice.path and inst.SoundEmitter then
       local volume = opts.volume ~= nil and opts.volume or profile.volume
-      local voice_channel = opts.voice_channel
-      if voice_channel ~= nil then
-        inst.SoundEmitter:KillSound(voice_channel)
-      end
-      inst.SoundEmitter:PlaySound(voice.path, voice_channel or voice.name or key, volume)
+      local voice_channel = opts.voice_channel or voice.name or DEFAULT_VOICE_CHANNEL
+      StopActiveVoice(inst, voice_channel)
+      inst.SoundEmitter:KillSound("talk")
+      inst.SoundEmitter:PlaySound(voice.path, voice_channel, volume)
+      VOICE_ACTIVE_CHANNEL[inst] = voice_channel
       sgparam.skip_default_talk = true -- 有语音 → 拦截默认说话动画
       time = time or voice.duration
     end
@@ -192,6 +208,10 @@ AddStategraphPostInit("wilson", function(sg)
     if data and data.sgparam and data.sgparam.skip_default_talk then
       return
     end
-    return Old(inst, data)
+    local ret = Old(inst, data)
+    if (inst.sg and inst.sg:HasStateTag("talking")) or (inst.SoundEmitter and inst.SoundEmitter:PlayingSound("talk")) then
+      StopActiveVoice(inst)
+    end
+    return ret
   end
 end)
