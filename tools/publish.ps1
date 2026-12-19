@@ -1,10 +1,11 @@
-# 统一发布入口（所有 DST-Arknights mod 项目共用）
+﻿# 统一发布入口（所有 DST-Arknights mod 项目共用）
 #
 # 源枢项目可直接运行；其他 mod 通过各自的薄代理调用本入口。
 #
 # 用法:
 #   pwsh ./tools/publish.ps1 -Bump patch
-#   pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md
+#   pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md [-Upload] [-ChangelogCount 1] [-SteamAccount <acct>]
+#   pwsh ./tools/publish.ps1 -UploadOnly [-ChangelogCount 3] [-SteamAccount <acct>] [-DryRun]
 #   pwsh ./tools/publish.ps1 patch
 #   pwsh ./tools/publish.ps1 -Bump patch -New
 #   pwsh ./tools/publish.ps1 major -New
@@ -18,7 +19,12 @@
 #   -Bump       版本升级类型: patch（补丁）, minor（次版本）, major（主版本）
 #   -ChangelogFile 当前会话提供的 UTF-8 双语更新摘要正文；指定后不调用 AI
 #   -New        首次发布：跳过 AI 更新记录、记录校验和 description 更新，仍执行版本递增
-#   -SkipChecks 跳过依赖检查
+#   -DistOnly       仅生成本地 dist
+#   -UploadOnly     仅上传现有 dist/ 与最近 N 个版本 changelog 到 Steam 工坊
+#   -Upload         完整发布后顺带上传工坊（默认不上传，需显式指定）
+#   -ChangelogCount 上传时包含的最近版本数量（默认 1）
+#   -SteamAccount   SteamCMD 登录账号（可选，默认读 STEAM_WORKSHOP_USER，无需密码）
+#   -SkipChecks     跳过依赖检查
 #   -DryRun     试运行：仅显示将执行的操作，不做实际修改
 
 param(
@@ -35,6 +41,21 @@ param(
 
     [Parameter(ParameterSetName = 'DistOnly', Mandatory = $true)]
     [switch]$DistOnly,
+
+    [Parameter(ParameterSetName = 'UploadOnly', Mandatory = $true)]
+    [switch]$UploadOnly,
+
+    [Parameter(ParameterSetName = 'Publish')]
+    [switch]$Upload,
+
+    [Parameter(ParameterSetName = 'Publish')]
+    [Parameter(ParameterSetName = 'UploadOnly')]
+    [ValidateRange(1, 20)]
+    [int]$ChangelogCount = 1,
+
+    [Parameter(ParameterSetName = 'Publish')]
+    [Parameter(ParameterSetName = 'UploadOnly')]
+    [string]$SteamAccount,
 
     [switch]$SkipChecks,
 
@@ -90,10 +111,20 @@ if ($ProjectConfig.Count -eq 0 -and $projectRoot -eq $packageRoot) {
 if ($DistOnly) {
     Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -DistOnly -DryRun:$DryRun
 }
+elseif ($UploadOnly) {
+    $uploadArgs = @{ ChangelogCount = $ChangelogCount }
+    if (-not [string]::IsNullOrWhiteSpace($SteamAccount)) {
+        $uploadArgs.SteamAccount = $SteamAccount
+    }
+    Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -UploadOnly -DryRun:$DryRun @uploadArgs
+}
 else {
     $changelogArgs = @{}
     if ($PSBoundParameters.ContainsKey('ChangelogFile')) {
         $changelogArgs.ChangelogFile = $ChangelogFile
     }
-    Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -Bump $Bump -New:$New -SkipChecks:$SkipChecks -DryRun:$DryRun @changelogArgs
+    if (-not [string]::IsNullOrWhiteSpace($SteamAccount)) {
+        $changelogArgs.SteamAccount = $SteamAccount
+    }
+    Publish-Mod -ProjectRoot $projectRoot -ProjectConfig $ProjectConfig -Bump $Bump -New:$New -Upload:$Upload -ChangelogCount $ChangelogCount -SkipChecks:$SkipChecks -DryRun:$DryRun @changelogArgs
 }

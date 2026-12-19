@@ -1,4 +1,4 @@
-# 发布编排模块（跨 DST mod 项目可复用）
+﻿# 发布编排模块（跨 DST mod 项目可复用）
 #
 # 编排完整发布流程:
 #   1. 检查依赖 (git)                              ← 确定性，快速
@@ -14,10 +14,11 @@
 #   10. 转换 dist/modinfo.lua 依赖为 workshop（只改编译产物，不改源代码）
 #
 # 用法 (通过 tools/publish.ps1 入口):
-#   pwsh ./tools/publish.ps1 -Bump patch [-New] [-SkipChecks] [-DryRun]
+#   pwsh ./tools/publish.ps1 -Bump patch [-New] [-SkipChecks] [-DryRun] [-Upload] [-ChangelogCount 1] [-SteamAccount <acct>]
 #   pwsh ./tools/publish.ps1 -Bump patch -ChangelogFile ./temp/release-notes.md
 #   pwsh ./tools/publish.ps1 -ProjectRoot <mod目录> -Bump patch
 #   pwsh ./tools/publish.ps1 -ProjectRoot <mod目录> -DistOnly
+#   pwsh ./tools/publish.ps1 -ProjectRoot <mod目录> -UploadOnly [-ChangelogCount 3] [-SteamAccount <acct>] [-DryRun]
 
 function Publish-Mod {
     param(
@@ -32,6 +33,15 @@ function Publish-Mod {
         [switch]$New,
 
         [switch]$DistOnly,
+
+        [switch]$UploadOnly,
+
+        [switch]$Upload,
+
+        [ValidateRange(1, 20)]
+        [int]$ChangelogCount = 1,
+
+        [string]$SteamAccount,
 
         [switch]$SkipChecks,
 
@@ -56,6 +66,7 @@ function Publish-Mod {
     $zhVarName      = if ($config.ZhVarName)      { $config.ZhVarName }      else { 'UPDATE_ZH' }
     $maxVersions    = if ($config.MaxVersions)    { $config.MaxVersions }    else { 2 }
     $workshopDeps   = if ($config.WorkshopDeps)   { $config.WorkshopDeps }   else { @{} }
+    $workshopId     = if ($config.WorkshopId)     { "$($config.WorkshopId)" } else { $null }
     $prePublishHook = if ($config.PrePublishHook) { Join-Path $ProjectRoot $config.PrePublishHook } else { $null }
     $steamMarkdownPaths = @()
     if ($config.SteamDescriptionMarkdown) {
@@ -90,16 +101,23 @@ function Publish-Mod {
     . (Join-Path $publishDir 'git-ops.ps1')
     . (Join-Path $publishDir 'dist.ps1')
     . (Join-Path $publishDir 'steam-markdown.ps1')
+    . (Join-Path $publishDir 'workshop-upload.ps1')
 
-    if (-not $DistOnly -and [string]::IsNullOrWhiteSpace($Bump)) {
-        throw "完整发布需要指定 -Bump patch、minor 或 major；仅生成本地 dist 请使用 -DistOnly。"
+    if (-not $DistOnly -and -not $UploadOnly -and [string]::IsNullOrWhiteSpace($Bump)) {
+        throw "完整发布需要指定 -Bump patch、minor 或 major；仅生成本地 dist 请使用 -DistOnly；仅上传工坊请使用 -UploadOnly。"
     }
-    if ($DistOnly -and $New) {
-        throw "-New 仅用于完整首次发布，不能与 -DistOnly 同时使用。"
+    if ($DistOnly -and $UploadOnly) {
+        throw "-DistOnly 与 -UploadOnly 不能同时使用。"
+    }
+    if (($DistOnly -or $UploadOnly) -and $New) {
+        throw "-New 仅用于完整首次发布，不能与 -DistOnly 或 -UploadOnly 同时使用。"
+    }
+    if ($DistOnly -and $Upload) {
+        throw "-Upload 不能与 -DistOnly 同时使用。"
     }
     $hasChangelogFile = $PSBoundParameters.ContainsKey('ChangelogFile')
-    if ($hasChangelogFile -and ($New -or $DistOnly)) {
-        throw "-ChangelogFile 不能与 -New 或 -DistOnly 同时使用。"
+    if ($hasChangelogFile -and ($New -or $DistOnly -or $UploadOnly)) {
+        throw "-ChangelogFile 不能与 -New、-DistOnly 或 -UploadOnly 同时使用。"
     }
     # 提前读取并校验；输入有误时阻断，不能悄悄回退到 AI。
     $changelogSummary = if ($hasChangelogFile) { Read-ChangelogSummary -Path $ChangelogFile } else { $null }
@@ -123,6 +141,14 @@ function Publish-Mod {
         else {
             Write-Host "[试运行]  将清空并重建 dist/ 目录"
         }
+        return
+    }
+
+    if ($UploadOnly) {
+        if ([string]::IsNullOrWhiteSpace($workshopId)) {
+            throw "[阻断] 项目 publish.ps1 未配置 WorkshopId，无法上传创意工坊。"
+        }
+        Invoke-WorkshopUpload -ProjectRoot $ProjectRoot -WorkshopId $workshopId -ChangelogCount $ChangelogCount -SteamAccount $SteamAccount -DryRun:$DryRun
         return
     }
 
@@ -311,6 +337,13 @@ function Publish-Mod {
         else {
             Write-Host "[试运行]  未配置 WorkshopDeps，跳过"
         }
+    }
+
+    if ($Upload) {
+        if ([string]::IsNullOrWhiteSpace($workshopId)) {
+            throw "[阻断] 项目 publish.ps1 未配置 WorkshopId，无法上传创意工坊。"
+        }
+        Invoke-WorkshopUpload -ProjectRoot $ProjectRoot -WorkshopId $workshopId -ChangelogCount $ChangelogCount -SteamAccount $SteamAccount -DryRun:$DryRun
     }
 
     # --------------------------------------------------
