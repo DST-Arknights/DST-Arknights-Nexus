@@ -1,4 +1,4 @@
-﻿# Steam 创意工坊上传模块（跨 DST mod 项目可复用）
+# Steam 创意工坊上传模块（跨 DST mod 项目可复用）
 #
 # 只更新两项内容：
 #   1. contentfolder = dist/
@@ -150,8 +150,8 @@ function Invoke-WorkshopUpload {
     if ($exitCode -ne 0 -or $outputText -match 'ERROR!|FAILED|Invalid Password|Two-factor code mismatch|Login Failure|Rate Limit') {
         throw "[阻断] SteamCMD 上传失败（exit=$exitCode）。若为登录态失效，请自行在终端执行一次：`n  `"$steamCmd`" +login $account`n完成令牌登录缓存后重试。VDF 保留于: $vdfPath"
     }
-    if ($outputText -notmatch 'Success\. Published file') {
-        throw "[阻断] 未检测到 SteamCMD 成功回执（'Success. Published file'），请核查上方输出。VDF 保留于: $vdfPath"
+    if ($outputText -notmatch 'Committing update\.\.\.Success\.|Success\. Published file') {
+        throw "[阻断] 未检测到 SteamCMD 成功回执（'Committing update...Success.'），请核查上方输出。VDF 保留于: $vdfPath"
     }
 
     Remove-Item -LiteralPath $vdfPath -Force -ErrorAction SilentlyContinue
