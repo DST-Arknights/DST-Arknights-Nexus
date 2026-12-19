@@ -26,11 +26,16 @@ function ConvertTo-VdfString {
     param(
         [Parameter(Mandatory = $true)]
         [AllowEmptyString()]
-        [string]$Text
+        [string]$Text,
+
+        [switch]$KeepNewlines
     )
 
     $normalized = $Text -replace "`r`n", "`n" -replace "`r", "`n"
-    $escaped = $normalized.Replace('\', '\\').Replace('"', '\"').Replace("`n", '\n')
+    $escaped = $normalized.Replace('\', '\\').Replace('"', '\"')
+    if (-not $KeepNewlines) {
+        $escaped = $escaped.Replace("`n", '\n')
+    }
     return $escaped
 }
 
@@ -106,7 +111,7 @@ function Invoke-WorkshopUpload {
 	"appid"		"322330"
 	"publishedfileid"		"$WorkshopId"
 	"contentfolder"		"$(ConvertTo-VdfString -Text $contentFolder)"
-	"changenote"		"$(ConvertTo-VdfString -Text $changeNote)"
+	"changenote"		"$(ConvertTo-VdfString -Text $changeNote -KeepNewlines)"
 }
 "@
 
