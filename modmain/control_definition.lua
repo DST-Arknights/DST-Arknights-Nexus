@@ -1,6 +1,7 @@
 local GLOBAL = rawget(_G, "GLOBAL") or _G
 local TUNING = rawget(_G, "TUNING")
 local Symbol = rawget(_G, "Symbol")
+local Controllable = require("components/controllable")
 
 local ControlDefinitionsSymbol = Symbol("ARK_CONTROL_DEFINITIONS")
 TUNING[ControlDefinitionsSymbol] = TUNING[ControlDefinitionsSymbol] or {}
@@ -91,11 +92,15 @@ function GLOBAL.GetControlDefinition(key)
   return definition
 end
 
-local function EnsureControllable(target)
+local function AssertControllableTarget(target)
   assert(target ~= nil and target:IsValid(), "ApplyControl target is invalid.")
   local world = GetTheWorld()
   assert(world == nil or world.ismastersim, "ApplyControl must run on master sim.")
   assert(target.AddComponent ~= nil, "ApplyControl target cannot receive components.")
+end
+
+local function EnsureControllable(target)
+  AssertControllableTarget(target)
 
   if target.components.controllable == nil then
     target:AddComponent("controllable")
@@ -105,6 +110,11 @@ end
 
 function GLOBAL.ApplyControl(target, key, duration)
   assert(type(key) == "string" and key ~= "", "ApplyControl missing key.")
+  AssertControllableTarget(target)
+  GLOBAL.GetControlDefinition(key)
+  if not Controllable.CanBeControlled(target) then
+    return nil
+  end
   local component = EnsureControllable(target)
   return component:ApplyControl(key, duration)
 end

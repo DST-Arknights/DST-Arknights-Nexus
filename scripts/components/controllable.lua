@@ -1,3 +1,23 @@
+local BLOCKED_ENTITY_TAGS = {
+    "INLIMBO", "notarget", "noattack", "debugnoattack", "invisible", "playerghost", "flight", "spawnprotection",
+}
+
+local BLOCKED_STATE_TAGS = {
+    "dead", "death", "defeated", "nointerrupt", "noattack", "notarget", "invisible", "flight", "temp_invincible", "inert", "off",
+}
+
+local function HasBlockedStateTag(sg)
+    if sg == nil then
+        return false
+    end
+    for _, tag in ipairs(BLOCKED_STATE_TAGS) do
+        if sg:HasStateTag(tag) then
+            return true
+        end
+    end
+    return false
+end
+
 local Controllable = Class(function(self, inst)
     self.inst = inst
     self.is_controlled = false
@@ -7,6 +27,29 @@ local Controllable = Class(function(self, inst)
 
     self.inst:AddTag("controllable")
 end)
+
+function Controllable.CanBeControlled(inst)
+    if inst == nil or not inst:IsValid() or inst:IsInLimbo() then
+        return false
+    end
+    if inst.entity == nil or not inst.entity:IsVisible() then
+        return false
+    end
+    if inst.chained == true or inst.buried == true or inst.defeated == true then
+        return false
+    end
+    if inst:HasAnyTag(unpack(BLOCKED_ENTITY_TAGS)) then
+        return false
+    end
+    local health = inst.components ~= nil and inst.components.health or nil
+    if health ~= nil and (health:IsDead() or (health.IsInvincible ~= nil and health:IsInvincible())) then
+        return false
+    end
+    if HasBlockedStateTag(inst.sg) then
+        return false
+    end
+    return true
+end
 
 local function CancelBufferedAction(inst)
     if inst.bufferedaction ~= nil then
@@ -159,6 +202,9 @@ end
 
 function Controllable:ApplyControl(key, duration)
     local definition = ResolveControlDefinition(key)
+    if not Controllable.CanBeControlled(self.inst) then
+        return nil
+    end
     if duration == nil then
         duration = definition.duration
     end

@@ -64,9 +64,18 @@ local function IsProtected(source, target, opts)
     return combat ~= nil and combat:CanBeAlly(target)
 end
 
+local function IsDefeatedOrDeadState(target)
+    if target.defeated == true then
+        return true
+    end
+    local sg = target.sg
+    return sg ~= nil and (sg:HasStateTag("dead") or sg:HasStateTag("death") or sg:HasStateTag("defeated"))
+end
+
 local function CanHit(source, target, opts)
     if target == source or not IsValid(target) or target.Transform == nil
-        or not target.entity:IsVisible() or target:HasAnyTag(unpack(BLOCKED_TAGS)) then
+        or not target.entity:IsVisible() or target:HasAnyTag(unpack(BLOCKED_TAGS))
+        or IsDefeatedOrDeadState(target) then
         return false
     end
     local health = target.components.health
