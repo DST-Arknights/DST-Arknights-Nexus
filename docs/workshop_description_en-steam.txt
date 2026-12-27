@@ -70,6 +70,14 @@ A portable station for recharging skills. Deploy it to quickly charge compatible
 
 Fuel is consumed only when it actually charges skills. Refuel it as needed, or recover it with a hammer and take it with you, keeping any fuel that remains. Can be crafted by supported Arknights characters.
 
+[h3]Festival Goldfish Pouch[/h3]
+
+A portable 6-slot food pouch that keeps stored dishes and edible food fresh indefinitely. Carry it with you—it drops to the ground when opened. Unlocked at a Shadow Manipulator.
+
+[h3]Skadi Plush Doll[/h3]
+
+A soothing handheld plush that restores sanity while equipped, lets you toggle an abyssal melody with a soft glow, and can be upgraded with a Walking Cane for a speed boost. Unlocked at an Alchemy Engine.
+
 [url=https://gitee.com/dst-arknights/dst-arknights-item-package/blob/main/docs/%E7%8E%A9%E5%AE%B6%E6%B8%B8%E7%8E%A9%E6%8C%87%E5%8D%97/%E8%A3%85%E5%A4%87%E8%AF%B4%E6%98%8E.md]Read the detailed equipment guide (Chinese)[/url]
 
 [hr][/hr]

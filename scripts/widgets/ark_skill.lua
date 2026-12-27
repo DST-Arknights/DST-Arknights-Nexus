@@ -226,7 +226,7 @@ function ArkSkill:GetSkillDescConfig()
     energyRecoveryMode = self.config.energyRecoveryMode,
     activationMode = self.config.activationMode,
     activationEnergy = self.levelConfig.activationEnergy,
-    buffDuration = self.levelConfig.buffDuration,
+    buffDuration = not self.config.hideBuffDuration and self.levelConfig.buffDuration or nil,
     hotkey = self.config.hotkey,
     level = self.level or 1,
     -- level desc 可为空，为空时 skill_desc 组件回退到 config 层 desc（FunctionOrValue）

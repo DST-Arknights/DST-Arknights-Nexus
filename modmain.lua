@@ -42,11 +42,14 @@ Assets = {
   Asset("SOUNDPACKAGE", "sound/ark_skadi_doll.fev"),
   Asset("FILE", "sound/ark_skadi_doll.fsb"),
   Asset("ATLAS", "images/inventoryimages/ark_pocket.xml"),
+  Asset("IMAGE", "images/inventoryimages/ark_pocket.tex"),
   Asset("ATLAS", "images/inventoryimages/ark_skadi_doll.xml"),
+  Asset("IMAGE", "images/inventoryimages/ark_skadi_doll.tex"),
 }
 
 AddMinimapAtlas("images/map_icons/ark_duck_lord.xml")
 AddMinimapAtlas("images/map_icons/ark_gopnik.xml")
+AddMinimapAtlas("images/inventoryimages/ark_pocket.xml")
 
 AddReplicableComponent("ark_skill")
 AddReplicableComponent("ark_currency")

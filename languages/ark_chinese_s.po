@@ -1803,8 +1803,8 @@ msgstr "斯卡蒂小玩偶"
 
 #. STRINGS.RECIPE_DESC.ARK_SKADI_DOLL
 msgctxt "STRINGS.RECIPE_DESC.ARK_SKADI_DOLL"
-msgid "A soothing plush doll that hums a melody from the abyss."
-msgstr "柔软的斯卡蒂玩偶，据说能随着步行手杖一起变得轻快。"
+msgid "A soothing plush doll that hums a melody from the abyss and can be upgraded with a Walking Cane for speed."
+msgstr "柔软的斯卡蒂玩偶，能轻哼来自深海的旋律，还可结合步行手杖让脚步更轻快。"
 
 #. STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC
 msgctxt "STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARK_SKADI_DOLL.GENERIC"

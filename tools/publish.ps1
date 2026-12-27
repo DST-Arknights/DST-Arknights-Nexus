@@ -104,6 +104,7 @@ if ($ProjectConfig.Count -eq 0 -and $projectRoot -eq $packageRoot) {
     $ProjectConfig = @{
         GitFiles       = @('modinfo.lua', 'CHANGELOG.md', 'docs/ark_item_enhanced_table.md')
         PrePublishHook = 'tools/publish-hook.ps1'
+        WorkshopId     = '3677284770'
     }
 }
 

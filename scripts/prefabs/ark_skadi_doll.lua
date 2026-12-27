@@ -78,8 +78,10 @@ end
 
 local function ApplyUpgrades(inst)
     if inst._upgrades.cane then
+        inst:AddTag("ark_skadi_doll_upgraded")
         inst.components.equippable.walkspeedmult = TUNING.ARK_SKADI_DOLL.CANE_SPEED_MULT
     else
+        inst:RemoveTag("ark_skadi_doll_upgraded")
         inst.components.equippable.walkspeedmult = nil
     end
 end
@@ -87,6 +89,38 @@ end
 local function SetUpgradedCane(inst, enabled)
     inst._upgrades.cane = enabled == true
     ApplyUpgrades(inst)
+end
+
+local function UpgradeWithCane(inst, item, doer)
+    if inst._upgrades.cane then
+        return false
+    end
+    if item == nil or not item:IsValid() or item.prefab ~= "cane" then
+        return false
+    end
+
+    if item.components.stackable ~= nil and item.components.stackable:IsStack() then
+        local single = item.components.stackable:Get(1)
+        if single ~= nil then
+            single:Remove()
+        end
+    else
+        if item.components.inventoryitem ~= nil then
+            item.components.inventoryitem:RemoveFromOwner(true)
+        end
+        item:Remove()
+    end
+
+    SetUpgradedCane(inst, true)
+
+    local sound_emitter = (doer ~= nil and doer:IsValid() and doer.SoundEmitter)
+        or (not inst:IsInLimbo() and inst.SoundEmitter)
+        or nil
+    if sound_emitter ~= nil then
+        sound_emitter:PlaySound("dontstarve/common/telebase_gemplace")
+    end
+
+    return true
 end
 
 local function OnEquip(inst, owner)
@@ -118,26 +152,6 @@ local function OnEquipToModel(inst, owner, from_ground)
     owner.AnimState:Hide("ARM_normal")
     owner.AnimState:SetMultiSymbolExchange("swap_object", "hand")
     owner.AnimState:OverrideSymbol("swap_object", "ark_skadi_doll", "swap_object")
-end
-
-local function AcceptTest(inst, item)
-    return item ~= nil and item.prefab == "cane" and not inst._upgrades.cane
-end
-
-local function OnAccept(inst, giver, item)
-    SetUpgradedCane(inst, true)
-    if inst.SoundEmitter ~= nil then
-        inst.SoundEmitter:PlaySound("dontstarve/common/telebase_gemplace")
-    end
-end
-
-local function OnRefuse(inst, giver, item)
-    if giver ~= nil and giver.components.talker ~= nil then
-        local msg = item ~= nil and item.prefab == "cane" and inst._upgrades.cane
-            and STRINGS.ARK_SKADI_DOLL.ALREADY_UPGRADED
-            or STRINGS.ARK_SKADI_DOLL.REFUSE
-        giver.components.talker:Say(msg)
-    end
 end
 
 local function GetStatus(inst)
@@ -203,13 +217,9 @@ local function fn()
     inst.components.equippable:SetOnUnequip(OnUnequip)
     inst.components.equippable:SetOnEquipToModel(OnEquipToModel)
 
-    inst:AddComponent("trader")
-    inst.components.trader:SetAcceptTest(AcceptTest)
-    inst.components.trader.onaccept = OnAccept
-    inst.components.trader.onrefuse = OnRefuse
-
     inst.ToggleSkadiMusic = ToggleSkadiMusic
     inst.SetUpgradedCane = SetUpgradedCane
+    inst.UpgradeWithCane = UpgradeWithCane
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
     inst:ListenForEvent("onremove", function()

@@ -12,6 +12,9 @@ local function OnOpen(inst, data)
     else
         inst.AnimState:PlayAnimation("opend", true)
     end
+end
+
+local function OnAnyOpen(inst, data)
     local sound_target = data ~= nil and data.doer or inst
     if sound_target.SoundEmitter ~= nil then
         sound_target.SoundEmitter:PlaySound("dontstarve/wilson/backpack_open")
@@ -25,7 +28,10 @@ local function OnClose(inst, doer)
     else
         inst.AnimState:PlayAnimation("closed", true)
     end
-    local sound_target = doer or inst
+end
+
+local function OnAnyClose(inst, data)
+    local sound_target = data ~= nil and data.doer or inst
     if sound_target.SoundEmitter ~= nil then
         sound_target.SoundEmitter:PlaySound("dontstarve/wilson/backpack_close")
     end
@@ -34,15 +40,17 @@ end
 local function OnDropped(inst)
     if inst.components.container ~= nil and inst.components.container:IsOpen() then
         inst.components.container:Close()
+    else
+        inst.AnimState:PlayAnimation("closed", true)
     end
-    inst.AnimState:PlayAnimation("closed", true)
 end
 
 local function OnPutInInventory(inst)
     if inst.components.container ~= nil and inst.components.container:IsOpen() then
         inst.components.container:Close()
+    else
+        inst.AnimState:PlayAnimation("closed", true)
     end
-    inst.AnimState:PlayAnimation("closed", true)
 end
 
 local function fn()
@@ -51,7 +59,10 @@ local function fn()
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
     inst.entity:AddSoundEmitter()
+    inst.entity:AddMiniMapEntity()
     inst.entity:AddNetwork()
+
+    inst.MiniMapEntity:SetIcon("ark_pocket.tex")
 
     MakeInventoryPhysics(inst)
 
@@ -61,6 +72,7 @@ local function fn()
     inst.scrapbook_anim = "closed"
 
     inst:AddTag("ark_pocket")
+    inst:AddTag("portablestorage")
 
     MakeInventoryFloatable(inst, "med", nil, 0.75)
 
@@ -83,8 +95,11 @@ local function fn()
     inst.components.container.canbeopened = true
     inst.components.container.skipopensnd = true
     inst.components.container.skipclosesnd = true
+    inst.components.container.droponopen = true
     inst.components.container.onopenfn = OnOpen
+    inst.components.container.onanyopenfn = OnAnyOpen
     inst.components.container.onclosefn = OnClose
+    inst.components.container.onanyclosefn = OnAnyClose
 
     inst:AddComponent("preserver")
     inst.components.preserver:SetPerishRateMultiplier(TUNING.ARK_POCKET.PERISH_MULT)

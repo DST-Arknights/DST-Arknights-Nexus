@@ -39,16 +39,12 @@ function params.ark_pocket.itemtestfn(container, item, slot)
         return false
     end
 
-    if item:HasTag("icebox_valid") then
+    if item:HasTag("preparedfood") then
         return true
     end
 
     if not (item:HasTag("fresh") or item:HasTag("stale") or item:HasTag("spoiled")) then
         return false
-    end
-
-    if item:HasTag("preparedfood") then
-        return true
     end
 
     for _, foodtype in pairs(FOODTYPE) do
@@ -71,4 +67,4 @@ AddRecipe2("ark_pocket", {
     atlas = icon_atlas,
     image = "ark_pocket.tex",
     force_hint = true,
-}, { "ARK_TECHNOLOGY", "CONTAINERS", "COOKING", "MODS" })
+}, { "ARK_TECHNOLOGY", "CONTAINERS", "COOKING" })

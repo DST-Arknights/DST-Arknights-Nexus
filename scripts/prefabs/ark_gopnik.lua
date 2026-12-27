@@ -686,7 +686,9 @@ local function fn()
     inst:AddComponent("inspectable")
     inst:AddComponent("colouradder")
     inst:AddComponent("lootdropper")
-    inst:AddComponent("follower"):KeepLeaderOnAttacked()
+    local follower = inst:AddComponent("follower")
+    follower:KeepLeaderOnAttacked()
+    follower.keepdeadleader = true
     local locomotor = inst:AddComponent("locomotor")
     locomotor.walkspeed = cfg.WALK_SPEED
     locomotor.runspeed = cfg.RUN_SPEED
