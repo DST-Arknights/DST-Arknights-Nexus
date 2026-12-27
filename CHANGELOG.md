@@ -1,4 +1,10 @@
 # 版本更新记录
+## v2.14.1 (2026-12-27)
+
+- 允许「神奇的小袋子」放入活鱼等可腐败活体小生物并永久保鲜。
+---
+- Allowed Festival Goldfish Pouch to store perishable small live creatures (such as live fish) and keep them fresh indefinitely.
+
 ## v2.14.0 (2026-12-27)
 
 - 新增「神奇的小袋子」6 格便携食物永久保鲜容器与「斯卡蒂小玩偶」手持安神玩偶（支持开关深海旋律、柔和呼吸微光与步行手杖移速升级）。
