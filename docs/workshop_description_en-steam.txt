@@ -72,7 +72,7 @@ Fuel is consumed only when it actually charges skills. Refuel it as needed, or r
 
 [h3]Festival Goldfish Pouch[/h3]
 
-A portable 6-slot food pouch that keeps stored dishes and edible food fresh indefinitely. Carry it with you—it drops to the ground when opened. Unlocked at a Shadow Manipulator.
+A portable 6-slot pouch that keeps stored dishes, edible food, and small live creatures fresh indefinitely. Carry it with you—it drops to the ground when opened. Unlocked at a Shadow Manipulator.
 
 [h3]Skadi Plush Doll[/h3]
 

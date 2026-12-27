@@ -13,7 +13,7 @@
 - **λ 指挥中心**：建筑 `ark_lambda_command_center`（预览 `*_placer`）为无 health 建筑，仅允许玩家来源 `HAMMER` 拆除（4 锤），配方含犀牛角/铥矿/齿轮/电子元件/黄宝石（`TECH.MAGIC_THREE`，`ARK_TECHNOLOGY` 分类）。本体使用 `anim/closure_command_native.zip`，战斗特效在 `scripts/prefabs/ark_lambda_fx.lua`，参数集中在 `modmain/ark_lambda_command_center.lua`，服务端防卫在 `ark_lambda_defense`（睡眠/苏醒管理扫描、3 秒战斗记忆、最多 7 目标、`ark_lambda_no_stagger` 仅拦截常见受击硬直、龙门币平摊扣费与资源不足黄灯阻断）。
   - 客户端范围圈位于 `scripts/ark_lambda_visuals.lua`，使用 `anim/ark_lambda_range.zip`（外半径 150 动画单位 = 世界半径 1；`SetAttackRange` 同步半径，淡蓝警戒 / 柔和珊瑚红攻击 / 琥珀黄资源不足平滑过渡，预览固定淡蓝）。程序化源与离线预览保留在 `temp/lambda_command_center/range/`。以上动画接缝与常驻视觉默认为设计初值，待实机验收。
 - **神奇的小袋子与斯卡蒂小玩偶**：
-  - `ark_pocket`（`modmain/ark_pocket.lua`、`scripts/prefabs/ark_pocket.lua`）：6 格 0 倍腐败纯食物便携保鲜容器（`portablestorage` + `droponopen = true`，放行 `preparedfood` 与可腐败 `edible_*`，拦截容器/`smallcreature` 且不含 `icebox_valid`，复用 `images/inventoryimages/ark_pocket.xml` 作小地图图标）。
+  - `ark_pocket`（`modmain/ark_pocket.lua`、`scripts/prefabs/ark_pocket.lua`）：6 格 0 倍腐败便携保鲜容器（`portablestorage` + `droponopen = true`，放行 `preparedfood` 与可腐败 `smallcreature`/`edible_*`，拦截容器且不含 `icebox_valid`，复用 `images/inventoryimages/ark_pocket.xml` 作小地图图标）。
   - `ark_skadi_doll`（`modmain/ark_skadi_doll.lua`、`scripts/prefabs/ark_skadi_doll.lua`）：手持安神玩偶，含即时音乐开关 `ARK_SKADI_DOLL_TOGGLE`（`ark_skadi_doll/music/undertide`，`set_music/soundtrack` Linear 3D 衰减，客户端 `net_bool` 呼吸泛光）、专属 `USEITEM` 步行手杖移速升级动作 `ARK_SKADI_DOLL_UPGRADE`（已移除 `trader`）以及基于 `skinner` Hook + `CLOTHING` 表重放的 `swap_object`/`hand` 图层交换恢复。
   - 下游角色模组（含舞女迁移与联动）的完整接口契约、避坑要点与待实机验收清单见 `docs/ark_pocket_and_skadi_doll.md`。
 

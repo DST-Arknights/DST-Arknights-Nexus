@@ -34,10 +34,10 @@
 
 `containers.params.ark_pocket.itemtestfn(container, item, slot)` 判定顺序：
 
-1. **拦截**：`item == nil`、带 `ark_pocket` 标签、带 `replica.container` 或 `components.container` 的任意容器、带 `smallcreature` 标签（含活鱼等小生物）。
+1. **拦截**：`item == nil`、带 `ark_pocket` 标签、带 `replica.container` 或 `components.container` 的任意容器。
 2. **放行**：带 `preparedfood` 标签的料理（位于新鲜度判断之前，支持无腐败料理如糖豆 `jellybean`）。
-3. **放行**：带 `fresh` / `stale` / `spoiled` 标签之一，且带任意 `edible_<FOODTYPE>` 标签的食物。
-4. **其余一律拒绝**：明确**不包含** `icebox_valid` 分支（火腿棒、冰帽、西瓜帽、暖石、腐烂物等非纯食物不可放入）。
+3. **放行**：带 `fresh` / `stale` / `spoiled` 标签之一，且带 `smallcreature` 标签（含活鱼、兔子等可腐败活体小生物）或任意 `edible_<FOODTYPE>` 标签的物品。
+4. **其余一律拒绝**：明确**不包含** `icebox_valid` 分支（火腿棒、冰帽、西瓜帽、暖石、腐烂物等非食物/非可腐败活物不可放入）。
 
 ### 1.4 下游扩展点
 
