@@ -9,27 +9,33 @@ name = T({
     en = "Arknights: Nexus",
     zh = "源枢"
 })
-version = "2.13.5"
+version = "2.14.0"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v2.14.0 (2026-12-27)
+- Added the Festival Goldfish Pouch (6-slot portable container that keeps food fresh indefinitely) and Skadi Plush Doll (handheld sanity plush with toggleable abyssal melody, soft breathing glow, and Walking Cane speed upgrade).
+- Fixed hired Gopnik losing its leader and failing to follow after the player dies and revives.
+- Fixed crowd-control effects interrupting uninterruptible or cutscene states, and excluded defeated or dying-cutscene targets from area targeting.
+- Extended the skill framework to support non-learnable character-exclusive skills and optional hiding of buff duration display.
+---
 v2.13.5 (2026-12-14)
 - Fixed Duck Lord, Gopnik, emoticon bubble, and Lambda Command Center sound effects ignoring the in-game SFX volume slider and pause muting.
 - Updated character voice playback to allow only one active voice line per character by default, automatically stopping previous lines and default talk sounds to prevent overlap.
 - Optimized Closure Skill 3 VFX animation asset size and background continuity.
----
-v2.13.4 (2026-12-07)
-- Simplified Duck Lord shop save-load handling for removed wares.
 ]]
 
 local UPDATE_ZH = [[
+v2.14.0 (2026-12-27)
+- 新增「神奇的小袋子」6 格便携食物永久保鲜容器与「斯卡蒂小玩偶」手持安神玩偶（支持开关深海旋律、柔和呼吸微光与步行手杖移速升级）。
+- 修复雇佣的高普尼克在玩家死亡复活后丢失跟随关系的问题。
+- 修复控制效果可打断不可中断或过场状态，以及范围索敌可能命中战败或死亡过场目标的问题。
+- 扩展技能框架，支持角色专属技能隐藏学习配方与按需隐藏 Buff 持续时间显示。
+---
 v2.13.5 (2026-12-14)
 - 修复鸭爵、高普尼克、表情气泡及 λ 指挥中心音效不受游戏“音效”滑块与暂停静音控制的问题。
 - 优化角色语音播放逻辑，默认同一角色一次只播放一条语音，自动中断上一句语音与日常说话，避免语音重叠。
 - 优化可露希尔三技能特效动画资源体积与背景连续性。
----
-v2.13.4 (2026-12-07)
-- 精简鸭爵商店读档时的商品兼容性处理。
 ]]
 
 description = T({
